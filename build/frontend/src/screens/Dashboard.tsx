@@ -146,10 +146,10 @@ export default function Dashboard({
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black">
             India Epidemic Monitor
           </p>
-          <h1 className="mt-2 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-2 text-5xl font-bold leading-[1.05] text-slate-900 sm:text-[56px]">
             Track. Analyze. <span className="text-black">Stay Ahead.</span>
           </h1>
-          <p className="mt-3 max-w-xl text-[15px] text-slate-500">
+          <p className="mt-3 max-w-xl text-base text-slate-500">
             Monitoring of epidemics and health trends across India — IDSP district data
             2009–2022, latest week {weekLabel}.
           </p>
@@ -170,9 +170,9 @@ export default function Dashboard({
               },
             ].map((s) => (
               <div key={s.label} className={`${card} p-4`}>
-                <p className="text-[28px] font-bold leading-none text-slate-900">{s.value}</p>
-                <p className="mt-2 text-[13px] font-medium text-slate-700">{s.label}</p>
-                <p className="text-xs text-slate-400">{s.sub}</p>
+                <p className="text-[34px] font-bold leading-none text-slate-900">{s.value}</p>
+                <p className="mt-2 text-sm font-medium text-slate-700">{s.label}</p>
+                <p className="text-[13px] text-slate-400">{s.sub}</p>
               </div>
             ))}
           </div>
@@ -180,10 +180,10 @@ export default function Dashboard({
 
         <section className={`${card} relative overflow-hidden p-5`}>
           <div className="relative z-10 max-w-[62%]">
-            <h2 className="text-xl font-bold leading-snug text-slate-900">
+            <h2 className="text-2xl font-bold leading-snug text-slate-900">
               Together for a Healthier India
             </h2>
-            <p className="mt-2 text-[13px] text-slate-500">
+            <p className="mt-2 text-sm text-slate-500">
               Early signals, district by district — so response starts before outbreaks grow.
             </p>
             <button
@@ -206,8 +206,8 @@ export default function Dashboard({
       <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className={`${card} overflow-hidden lg:col-span-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
-            <h2 className="text-[17px] font-bold text-slate-900">India Outbreak Map</h2>
-            <div className="flex flex-wrap gap-3 text-xs text-slate-500">
+            <h2 className="text-xl font-bold text-slate-900">India Outbreak Map</h2>
+            <div className="flex flex-wrap gap-3 text-[13px] text-slate-500">
               {(['high', 'watch', 'low', 'no-data'] as RiskLevel[]).map((l) => (
                 <span key={l} className="flex items-center gap-1.5">
                   <span
@@ -237,19 +237,19 @@ export default function Dashboard({
 
         <section className={`${card} p-5`}>
           <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-bold text-slate-900">Recent Alerts</h2>
+            <h2 className="text-xl font-bold text-slate-900">Recent Alerts</h2>
             <button type="button" onClick={goAlerts} className="text-[13px] font-medium text-black">
               View All
             </button>
           </div>
-          <p className="mt-1 text-xs text-slate-400">Nipah / AES clusters flagged for investigation</p>
+          <p className="mt-1 text-[13px] text-slate-400">Nipah / AES clusters flagged for investigation</p>
           <ul className="mt-4 space-y-3">
             {clusters.slice(0, 5).map((c) => (
               <li key={`${c.district}-${c.week}`} className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-[15px] font-semibold text-slate-800">
                   {c.district}, {c.state}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[13px] text-slate-500">
                   {c.cases} cases ·{' '}
                   {new Date(`${c.week}T00:00:00`).toLocaleDateString('en-GB', {
                     day: 'numeric',
@@ -269,9 +269,9 @@ export default function Dashboard({
 
       {/* Trends + Overview + Insights */}
       <div className="grid items-stretch gap-5 lg:grid-cols-3">
-        <section className={`${card} p-5`}>
-          <h2 className="text-[17px] font-bold text-slate-900">Epidemic Trends</h2>
-          <p className="text-xs text-slate-400">Maharashtra · Dengue · last 52 weeks of data</p>
+        <section className={`${card} flex h-full flex-col p-5`}>
+          <h2 className="text-xl font-bold text-slate-900">Epidemic Trends</h2>
+          <p className="text-[13px] text-slate-400">Maharashtra · Dengue · last 52 weeks of data</p>
           {trendPath ? (
             <svg viewBox="0 0 560 170" className="mt-3 w-full" role="img" aria-label="Dengue trend line chart">
               <path d={trendPath} fill="none" stroke="#111827" strokeWidth="2.5" />
@@ -279,17 +279,17 @@ export default function Dashboard({
           ) : (
             <p className="mt-4 text-sm text-slate-400">Trend not available right now.</p>
           )}
-          <p className="text-xs text-slate-400">
+          <p className="text-[13px] text-slate-400">
             {trend.length > 0
               ? `${trend[0].date} → ${trend[trend.length - 1].date}`
               : ''}
           </p>
         </section>
 
-        <section className={`${card} p-5`}>
-          <h2 className="text-[17px] font-bold text-slate-900">State-wise Overview</h2>
-          <p className="text-xs text-slate-400">District risk mix · week of {weekLabel}</p>
-          <div className="mt-3 flex items-center gap-5">
+        <section className={`${card} flex h-full flex-col p-5`}>
+          <h2 className="text-xl font-bold text-slate-900">State-wise Overview</h2>
+          <p className="text-[13px] text-slate-400">District risk mix · week of {weekLabel}</p>
+          <div className="mt-3 flex flex-1 items-center gap-5">
             <svg viewBox="0 0 120 120" className="h-32 w-32 shrink-0" role="img" aria-label="Risk mix donut chart">
               {donut.map((s) => {
                 const r = 48
@@ -316,7 +316,7 @@ export default function Dashboard({
                 districts
               </text>
             </svg>
-            <ul className="space-y-2 text-[13px] text-slate-600">
+            <ul className="space-y-2 text-sm text-slate-600">
               {donut.map((s) => (
                 <li key={s.level} className="flex items-center gap-2">
                   <span
@@ -331,9 +331,9 @@ export default function Dashboard({
           </div>
         </section>
 
-        <section className={`${card} p-5`}>
-          <h2 className="text-[17px] font-bold text-slate-900">Insights</h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+        <section className={`${card} flex h-full flex-col p-5`}>
+          <h2 className="text-xl font-bold text-slate-900">Insights</h2>
+          <p className="mt-3 flex-1 text-[15px] leading-relaxed text-slate-600">
             {risks.length
               ? `${counts.high} district${counts.high === 1 ? '' : 's'} at High risk and ${counts.watch} on Watch for Dengue in the week of ${weekLabel}${
                   topHigh.length
