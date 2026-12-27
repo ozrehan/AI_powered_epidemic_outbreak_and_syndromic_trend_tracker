@@ -76,8 +76,8 @@ export default function App() {
         aria-current={active ? 'page' : undefined}
         className={
           active
-            ? 'flex w-full shrink-0 items-center gap-3 rounded-2xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.35)]'
-            : 'flex w-full shrink-0 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-blue-50 hover:text-slate-800'
+            ? 'flex w-full shrink-0 items-center gap-3 rounded-2xl bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.25)]'
+            : 'flex w-full shrink-0 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-neutral-100 hover:text-slate-800'
         }
       >
         <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -96,14 +96,14 @@ export default function App() {
       <Toaster theme={theme} />
 
       {/* Sidebar */}
-      <aside className="sticky top-0 flex h-full w-[68px] shrink-0 flex-col border-r border-blue-50 bg-white px-3 py-5 lg:w-[248px] lg:px-5">
+      <aside className="sticky top-0 flex h-full w-[68px] shrink-0 flex-col border-r border-neutral-100 bg-white px-3 py-5 lg:w-[248px] lg:px-5">
         <button
           type="button"
           onClick={() => setScreen('dashboard')}
           className="flex items-center gap-2.5 text-left"
           aria-label="Epidemic Tracker home"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-[0_8px_20px_rgba(37,99,235,0.35)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.25)]">
             <ShieldPlus className="h-5 w-5" />
           </span>
           <span className="hidden text-[17px] font-bold leading-tight lg:block">
@@ -118,7 +118,7 @@ export default function App() {
         </nav>
 
 
-        <div className="mt-auto hidden rounded-3xl bg-gradient-to-b from-blue-50 to-white p-4 text-center lg:block">
+        <div className="mt-auto hidden rounded-3xl bg-gradient-to-b from-neutral-100 to-white p-4 text-center lg:block">
           <img
             src="/coronavirus-particle.webp"
             alt="Photorealistic coronavirus particle"
@@ -141,8 +141,8 @@ export default function App() {
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-blue-50 bg-white/85 px-4 py-3 backdrop-blur-xl sm:px-6">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 shadow-sm sm:max-w-md">
+        <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-neutral-100 bg-white/85 px-4 py-3 backdrop-blur-xl sm:px-6">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 shadow-sm sm:max-w-md">
             <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input
               value={search}
@@ -155,7 +155,7 @@ export default function App() {
               aria-label="Search states and districts"
             />
           </label>
-          <span className="ml-auto hidden rounded-full bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-slate-600 md:block">
+          <span className="ml-auto hidden rounded-full bg-neutral-100 px-3 py-1.5 text-[13px] font-medium text-slate-600 md:block">
             Data week: 13 Jun 2022
           </span>
         </header>

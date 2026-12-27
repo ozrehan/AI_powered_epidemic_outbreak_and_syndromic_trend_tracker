@@ -118,7 +118,7 @@ export default function Dashboard({
   }
 
   const card =
-    'rounded-3xl bg-white shadow-[0_8px_30px_rgba(37,99,235,0.08)] border border-blue-50'
+    'rounded-3xl bg-white shadow-[0_8px_30px_rgba(0,0,0,0.06)] border border-neutral-100'
 
   return (
     <div className="w-full space-y-5 p-4 sm:p-6">
@@ -128,7 +128,7 @@ export default function Dashboard({
             <button
               key={`${r.district}-${r.state}`}
               type="button"
-              className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm hover:bg-blue-50"
+              className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm hover:bg-neutral-100"
               onClick={() => setSelected({ district: r.district, state: r.state })}
             >
               <span>
@@ -143,11 +143,11 @@ export default function Dashboard({
       {/* Hero + Together card */}
       <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className="lg:col-span-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black">
             India Epidemic Monitor
           </p>
           <h1 className="mt-2 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-            Track. Analyze. <span className="text-blue-600">Stay Ahead.</span>
+            Track. Analyze. <span className="text-black">Stay Ahead.</span>
           </h1>
           <p className="mt-3 max-w-xl text-[15px] text-slate-500">
             Monitoring of epidemics and health trends across India — IDSP district data
@@ -238,7 +238,7 @@ export default function Dashboard({
         <section className={`${card} p-5`}>
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-bold text-slate-900">Recent Alerts</h2>
-            <button type="button" onClick={goAlerts} className="text-[13px] font-medium text-blue-600">
+            <button type="button" onClick={goAlerts} className="text-[13px] font-medium text-black">
               View All
             </button>
           </div>
@@ -274,7 +274,7 @@ export default function Dashboard({
           <p className="text-xs text-slate-400">Maharashtra · Dengue · last 52 weeks of data</p>
           {trendPath ? (
             <svg viewBox="0 0 560 170" className="mt-3 w-full" role="img" aria-label="Dengue trend line chart">
-              <path d={trendPath} fill="none" stroke="#2563eb" strokeWidth="2.5" />
+              <path d={trendPath} fill="none" stroke="#111827" strokeWidth="2.5" />
             </svg>
           ) : (
             <p className="mt-4 text-sm text-slate-400">Trend not available right now.</p>
