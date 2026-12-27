@@ -256,6 +256,21 @@ export default function Home({ user, goAlerts }: Props) {
     document.getElementById('live-map')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
+  if (selected) {
+    return (
+      <div className="h-full overflow-y-auto">
+        <DistrictPanel
+          district={selected.district}
+          state={selected.state || '—'}
+          disease={disease}
+          risk={selectedRisk}
+          user={user}
+          onClose={() => setSelected(null)}
+        />
+      </div>
+    )
+  }
+
   return (
     // On a phone the whole screen scrolls (map first, alerts below):
     // the old fixed-height layout squeezed the map into a ~260 px
@@ -420,23 +435,13 @@ export default function Home({ user, goAlerts }: Props) {
           <RiskMap
             risks={risks}
             riskAvailable={riskAvailable}
-            selected={selected?.district ?? null}
+            selected={null}
             onSelect={(district, state) => setSelected({ district, state })}
             onMapError={setMapError}
             focusRequest={focusRequest}
             disease={disease}
             weekLabel={week ? `Week of ${fmtDate(week)}` : ''}
           />
-          {selected && (
-            <DistrictPanel
-              district={selected.district}
-              state={selected.state || '—'}
-              disease={disease}
-              risk={selectedRisk}
-              user={user}
-              onClose={() => setSelected(null)}
-            />
-          )}
         </div>
 
         {/* Time slider + legend */}

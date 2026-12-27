@@ -17,6 +17,7 @@ import {
   type BedsV2Response,
   type DistrictRisk,
   type LabResultInput,
+  type RiskLevel,
   type TrendResponse,
 } from '../api'
 import { Alert, AlertDescription } from '../components/ui/alert'
@@ -39,12 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from '../components/ui/sheet'
+import { ArrowLeft } from 'lucide-react'
 import { Skeleton } from '../components/ui/skeleton'
 import RiskBadge from '../components/RiskBadge'
 import TrendSpark from './TrendSpark'
@@ -82,6 +78,22 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
   const [reasons, setReasons] = useState<string[]>([])
   const [reasonsNote, setReasonsNote] = useState<string | null>(null)
   const [beds, setBeds] = useState<BedsV2Response | null>(null)
+  const [stateMix, setStateMix] = useState<Record<RiskLevel, number> | null>(null)
+  useEffect(() => {
+    let live = true
+    apiV2
+      .riskMap(disease)
+      .then((r) => {
+        if (!live) return
+        const c: Record<RiskLevel, number> = { high: 0, watch: 0, low: 0, 'no-data': 0 }
+        for (const d of r.districts) if (d.state === state) c[d.level] += 1
+        setStateMix(c)
+      })
+      .catch(() => live && setStateMix(null))
+    return () => {
+      live = false
+    }
+  }, [disease, state])
   const [bedsState, setBedsState] = useState<'loading' | 'ok' | 'unavailable'>('loading')
   // TEST bed reports are NEVER in the live view. This toggle is the
   // test view: it asks for ?include_test=true and labels every TEST
@@ -157,34 +169,46 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
     }
   }
 
+  const chartWeeks = (trend ?? stateTrend)?.weeks?.slice(-12) ?? []
+  const chartMax = Math.max(...chartWeeks.map((w) => w.cases), 1)
+  const mixTotal = stateMix
+    ? stateMix.high + stateMix.watch + stateMix.low + stateMix['no-data']
+    : 0
+  let mixAcc = 0
+  const mixSegs = stateMix
+    ? (['high', 'watch', 'low', 'no-data'] as RiskLevel[]).map((level) => {
+        const frac = mixTotal ? stateMix[level] / mixTotal : 0
+        const seg = { level, frac, start: mixAcc, count: stateMix[level] }
+        mixAcc += frac
+        return seg
+      })
+    : []
+
   return (
-    <Sheet
-      open
-      onOpenChange={(o) => {
-        if (!o) onClose()
-      }}
-    >
-      <SheetContent
-        side="right"
-        aria-label={`Details for ${district} district`}
-        className="district-panel flex w-full flex-col gap-0 overflow-hidden border-l-0 border-t p-0 inset-x-0 bottom-0 top-auto h-[70vh] sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:w-[380px] sm:max-w-[380px] sm:border-l sm:border-t-0"
+    <div className="mx-auto max-w-[1100px] space-y-4 p-4 sm:p-6" aria-label={`Details for ${district} district`}>
+      <button
+        type="button"
+        onClick={onClose}
+        className="glass-btn flex items-center gap-2 px-4 py-2 text-sm font-semibold"
       >
+        <ArrowLeft className="h-4 w-4" /> Back to map
+      </button>
         {/* Black hero header: district, pill, short line, motif. */}
-        <div className="hero-card relative flex items-start gap-3 overflow-hidden px-5 py-4">
+        <div className="hero-card relative flex items-start gap-3 overflow-hidden rounded-3xl px-6 py-6">
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-lg font-bold leading-tight text-white">{district}</SheetTitle>
-            <SheetDescription className="text-sm text-white/80">
+            <h1 className="text-3xl font-bold leading-tight text-white">{district}</h1>
+            <p className="text-sm text-white/80">
               {state} · {disease}
-            </SheetDescription>
+            </p>
             <div className="mt-2 flex items-center gap-2">
               <RiskBadge level={level} />
               <span className="text-xs text-white/70">{RISK_META[level].label}</span>
             </div>
           </div>
-          <VirusMotif size={64} className="shrink-0" />
+          <VirusMotif size={110} className="shrink-0" />
         </div>
 
-        <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-4 py-4">
+        <div className="space-y-4">
           {risk?.reason && <p className="text-sm text-ink-soft">{risk.reason}</p>}
           {reasons.length > 0 && (
             <div className="mt-2">
@@ -253,6 +277,76 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
               )}
             </CardContent>
           </Card>
+
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">
+                  Cases bar graph — last 12 weeks{trend ? '' : stateTrend ? ` (${state} state trend)` : ''}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {chartWeeks.length ? (
+                  <>
+                    <div className="flex h-40 items-end gap-1.5" role="img" aria-label="Weekly cases bar graph">
+                      {chartWeeks.map((w) => (
+                        <div key={w.date} className="flex flex-1 flex-col items-center gap-1">
+                          <span className="text-[10px] font-medium text-slate-500">{w.cases}</span>
+                          <div
+                            className="w-full rounded-t-md bg-blue-600"
+                            style={{ height: `${Math.max(3, (w.cases / chartMax) * 110)}px` }}
+                            title={`${w.date}: ${w.cases} cases`}
+                          />
+                          <span className="text-[9px] text-slate-400">{w.date.slice(5)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Weekly {disease} cases · {chartWeeks[0].date} → {chartWeeks[chartWeeks.length - 1].date} · Source: EpiClim (IDSP)
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Bar graph not available — no trend data returned.</p>
+                )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Risk-zone pie — {state} districts ({disease})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {stateMix && mixTotal ? (
+                  <div className="flex items-center gap-5">
+                    <svg viewBox="0 0 120 120" className="h-36 w-36 shrink-0" role="img" aria-label="Risk zone pie chart">
+                      {mixSegs.map((seg) => {
+                        const r = 48
+                        const c = 2 * Math.PI * r
+                        return (
+                          <circle key={seg.level} cx="60" cy="60" r={r} fill="none"
+                            stroke={RISK_META[seg.level].colour} strokeWidth="20"
+                            strokeDasharray={`${Math.max(0, seg.frac * c - 2)} ${c}`}
+                            strokeDashoffset={-seg.start * c} transform="rotate(-90 60 60)" />
+                        )
+                      })}
+                      <text x="60" y="57" textAnchor="middle" fontSize="17" fontWeight="700" fill="#0f172a">{mixTotal}</text>
+                      <text x="60" y="73" textAnchor="middle" fontSize="9" fill="#64748b">districts</text>
+                    </svg>
+                    <ul className="space-y-2 text-[13px] text-slate-600">
+                      {mixSegs.map((seg) => (
+                        <li key={seg.level} className="flex items-center gap-2">
+                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: RISK_META[seg.level].colour }} />
+                          {RISK_META[seg.level].text}: {seg.count} ({Math.round(seg.frac * 1000) / 10}%)
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Pie chart not available — risk map did not answer.</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
 
           <Card>
             <CardHeader className="pb-2">
@@ -477,7 +571,6 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
             </CardContent>
           </Card>
         </div>
-      </SheetContent>
-    </Sheet>
+    </div>
   )
 }

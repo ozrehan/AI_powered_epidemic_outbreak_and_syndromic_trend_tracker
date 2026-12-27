@@ -104,6 +104,19 @@ export default function Dashboard({
     })
   }, [counts])
 
+  if (selected) {
+    return (
+      <DistrictPanel
+        district={selected.district}
+        state={selected.state}
+        disease="Dengue"
+        risk={risks.find((r) => r.district === selected.district) ?? null}
+        user={null}
+        onClose={() => setSelected(null)}
+      />
+    )
+  }
+
   const card =
     'rounded-3xl bg-white shadow-[0_8px_30px_rgba(37,99,235,0.08)] border border-blue-50'
 
@@ -211,7 +224,7 @@ export default function Dashboard({
               <RiskMap
                 risks={risks}
                 riskAvailable={riskOk}
-                selected={selected?.district ?? null}
+                selected={null}
                 onSelect={(district, state) => setSelected({ district, state })}
                 onMapError={() => setRiskOk(false)}
                 focusRequest={null}
@@ -339,16 +352,6 @@ export default function Dashboard({
         </section>
       </div>
 
-      {selected && (
-        <DistrictPanel
-          district={selected.district}
-          state={selected.state}
-          disease="Dengue"
-          risk={risks.find((r) => r.district === selected.district) ?? null}
-          user={null}
-          onClose={() => setSelected(null)}
-        />
-      )}
     </div>
   )
 }
