@@ -61,7 +61,7 @@ export default function Home({ user, goAlerts }: Props) {
   const [feedNote, setFeedNote] = useState('')
   const [nipah, setNipah] = useState<NipahCluster[]>([])
   const [nipahAvailable, setNipahAvailable] = useState(true)
-  const [live, setLive] = useState<'off' | 'on' | 'unavailable'>('off')
+  const [, setLive] = useState<'off' | 'on' | 'unavailable'>('off')
   const [selected, setSelected] = useState<{ district: string; state: string } | null>(null)
   const [mapError, setMapError] = useState<string | null>(null)
   // 3D hero: the user's own India-map clip as a muted looping hero
@@ -371,7 +371,6 @@ export default function Home({ user, goAlerts }: Props) {
             </span>
           )}
           <span className="ml-auto text-xs text-muted-foreground">
-            {live === 'on' ? '● Live updates on' : live === 'unavailable' ? 'Live updates not available' : 'Connecting…'}
           </span>
         </div>
 

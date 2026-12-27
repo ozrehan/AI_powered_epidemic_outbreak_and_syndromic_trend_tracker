@@ -298,7 +298,7 @@ export default function RiskMap({
         // Whole-India frame: mainland + Lakshadweep + Andaman &
         // Nicobar. Explicit bounds so India fills the panel (the
         // raw GeoJSON bounds left it tiny in a corner).
-        const bounds = L.latLngBounds([6.2, 68.0], [37.8, 97.8])
+        const bounds = L.latLngBounds([6.6, 68.2], [37.4, 97.6])
         indiaBoundsRef.current = bounds
         const sb = new Map<string, L.LatLngBounds>()
         L.geoJSON(statesGeojson, {

@@ -1,6 +1,6 @@
 // App shell matching Rehan's reference dashboard (27 Dec 2026):
 // white left sidebar (shield logo, nav, Stay Safe card), top bar
-// with search + Live Updates + data date, light theme only, no
+// with search + data date, light theme only, no
 // sign-in button. Landing = Dashboard; Map = existing map page;
 // Reports = Report; Alerts; Analytics = Syndromes; Settings =
 // Admin; Outbreaks + About the data in the sidebar footer.
@@ -155,11 +155,7 @@ export default function App() {
               aria-label="Search states and districts"
             />
           </label>
-          <span className="ml-auto hidden items-center gap-2 text-[13px] font-medium text-slate-600 sm:flex">
-            <span className={`h-2 w-2 rounded-full ${backendDown ? 'bg-red-500' : 'bg-emerald-500'}`} />
-            {backendDown ? 'Backend not reachable' : 'Live Updates'}
-          </span>
-          <span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-slate-600 md:block">
+          <span className="ml-auto hidden rounded-full bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-slate-600 md:block">
             Data week: 13 Jun 2022
           </span>
         </header>

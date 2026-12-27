@@ -121,7 +121,7 @@ export default function Dashboard({
     'rounded-3xl bg-white shadow-[0_8px_30px_rgba(37,99,235,0.08)] border border-blue-50'
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
+    <div className="w-full space-y-5 p-4 sm:p-6">
       {searchHits.length > 0 && (
         <div className={`${card} p-3`} role="listbox" aria-label="Search results">
           {searchHits.map((r) => (
@@ -141,7 +141,7 @@ export default function Dashboard({
       )}
 
       {/* Hero + Together card */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
             India Epidemic Monitor
@@ -203,7 +203,7 @@ export default function Dashboard({
       </div>
 
       {/* Map + Recent Alerts */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className={`${card} overflow-hidden lg:col-span-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
             <h2 className="text-[17px] font-bold text-slate-900">India Outbreak Map</h2>
@@ -219,7 +219,7 @@ export default function Dashboard({
               ))}
             </div>
           </div>
-          <div className="h-[420px] p-3">
+          <div className="h-[520px] p-3">
             <div className="h-full overflow-hidden rounded-2xl">
               <RiskMap
                 risks={risks}
@@ -268,7 +268,7 @@ export default function Dashboard({
       </div>
 
       {/* Trends + Overview + Insights */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className={`${card} p-5`}>
           <h2 className="text-[17px] font-bold text-slate-900">Epidemic Trends</h2>
           <p className="text-xs text-slate-400">Maharashtra · Dengue · last 52 weeks of data</p>
