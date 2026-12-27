@@ -24,13 +24,16 @@ const GEOJSON_URL = '/data/india_districts.geojson'
 const STATES_URL = '/data/india_states.geojson'
 
 const BASEMAPS = {
+  // Key-free tiles only: CARTO basemaps started returning
+  // "API KEY REQUIRED" tiles (27 Dec 2026), so Streets is plain
+  // OpenStreetMap (dark mode darkens it with a CSS filter).
   streetsLight: {
-    url: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-    attribution: '© OpenStreetMap contributors © CARTO',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '© OpenStreetMap contributors',
   },
   streetsDark: {
-    url: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}@2x.png',
-    attribution: '© OpenStreetMap contributors © CARTO',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '© OpenStreetMap contributors',
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -160,6 +163,8 @@ export default function RiskMap({
       minZoom: 3,
       maxZoom: 18,
       worldCopyJump: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
     })
     mapRef.current = map
     ;(window as unknown as { __riskMap?: L.Map }).__riskMap = map
@@ -172,6 +177,7 @@ export default function RiskMap({
     baseLayerRef.current = L.tileLayer(bm.url, {
       attribution: bm.attribution,
       maxZoom: 19,
+      className: 'osm-tiles',
     }).addTo(map)
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map)
@@ -289,7 +295,10 @@ export default function RiskMap({
           }).addTo(map)
         }
 
-        const bounds = districts.getBounds()
+        // Whole-India frame: mainland + Lakshadweep + Andaman &
+        // Nicobar. Explicit bounds so India fills the panel (the
+        // raw GeoJSON bounds left it tiny in a corner).
+        const bounds = L.latLngBounds([6.2, 68.0], [37.8, 97.8])
         indiaBoundsRef.current = bounds
         const sb = new Map<string, L.LatLngBounds>()
         L.geoJSON(statesGeojson, {

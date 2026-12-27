@@ -477,3 +477,6 @@ a {
    tight headings/labels. */
 h1, h2, h3, h4, label, .glass-btn, button { letter-spacing: -0.01em; }
 .leaflet-container, .state-label-icon span { font-family: 'Inter', system-ui, sans-serif; }
+
+/* Dark-mode streets: darken key-free OSM tiles (no CARTO key). */
+.dark .osm-tiles { filter: invert(90%) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
