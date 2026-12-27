@@ -176,7 +176,7 @@ export default function Report() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-4 px-4 py-4">
+    <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
       <HeroCard
         eyebrow="For clinics & health facilities"
         pill={form.disease}

@@ -49,7 +49,7 @@ export default function Outbreaks() {
   const alerts = items.filter((x) => x.kind === 'alert')
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
       <HeroCard
         pill="Outbreaks"
         title="Outbreaks detected"

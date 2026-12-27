@@ -531,3 +531,5 @@ h1, h2 {
 /* Readable type scale (27 Dec 2026): base 16px, nothing tiny. */
 body { font-size: 16px; }
 .glass-btn { font-size: 15px; }
+
+.font-display { font-family: 'Newsreader', Georgia, serif; }

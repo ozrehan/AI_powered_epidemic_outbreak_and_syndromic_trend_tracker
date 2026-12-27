@@ -172,7 +172,7 @@ export default function Dashboard({
               <div key={s.label} className={`${card} p-4`}>
                 <p className="text-[30px] font-bold leading-none text-slate-900">{s.value}</p>
                 <p className="mt-2 text-sm font-medium text-slate-700">{s.label}</p>
-                <p className="text-[13px] text-slate-400">{s.sub}</p>
+                <p className="text-[13px] text-slate-500">{s.sub}</p>
               </div>
             ))}
           </div>
@@ -242,7 +242,7 @@ export default function Dashboard({
               View All
             </button>
           </div>
-          <p className="mt-1 text-[13px] text-slate-400">Nipah / AES clusters flagged for investigation</p>
+          <p className="mt-1 text-[13px] text-slate-500">Nipah / AES clusters flagged for investigation</p>
           <ul className="mt-4 space-y-3">
             {clusters.slice(0, 5).map((c) => (
               <li key={`${c.district}-${c.week}`} className="rounded-2xl bg-slate-50 px-4 py-3">
@@ -261,7 +261,7 @@ export default function Dashboard({
               </li>
             ))}
             {clusters.length === 0 && (
-              <li className="text-sm text-slate-400">Cluster feed not available right now.</li>
+              <li className="text-sm text-slate-500">Cluster feed not available right now.</li>
             )}
           </ul>
         </section>
@@ -271,15 +271,15 @@ export default function Dashboard({
       <div className="grid items-stretch gap-5 lg:grid-cols-3">
         <section className={`${card} flex h-full flex-col p-5`}>
           <h2 className="text-lg font-bold text-slate-900">Epidemic Trends</h2>
-          <p className="text-[13px] text-slate-400">Maharashtra · Dengue · last 52 weeks of data</p>
+          <p className="text-[13px] text-slate-500">Maharashtra · Dengue · last 52 weeks of data</p>
           {trendPath ? (
             <svg viewBox="0 0 560 170" className="mt-3 w-full" role="img" aria-label="Dengue trend line chart">
               <path d={trendPath} fill="none" stroke="#111827" strokeWidth="2.5" />
             </svg>
           ) : (
-            <p className="mt-4 text-sm text-slate-400">Trend not available right now.</p>
+            <p className="mt-4 text-sm text-slate-500">Trend not available right now.</p>
           )}
-          <p className="text-[13px] text-slate-400">
+          <p className="text-[13px] text-slate-500">
             {trend.length > 0
               ? `${trend[0].date} → ${trend[trend.length - 1].date}`
               : ''}
@@ -288,7 +288,7 @@ export default function Dashboard({
 
         <section className={`${card} flex h-full flex-col p-5`}>
           <h2 className="text-lg font-bold text-slate-900">State-wise Overview</h2>
-          <p className="text-[13px] text-slate-400">District risk mix · week of {weekLabel}</p>
+          <p className="text-[13px] text-slate-500">District risk mix · week of {weekLabel}</p>
           <div className="mt-3 flex flex-1 items-center gap-5">
             <svg viewBox="0 0 120 120" className="h-32 w-32 shrink-0" role="img" aria-label="Risk mix donut chart">
               {donut.map((s) => {

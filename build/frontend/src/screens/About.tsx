@@ -7,7 +7,7 @@ import { Separator } from '../components/ui/separator'
 
 export default function About() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-4">
+    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
       <HeroCard
         eyebrow="Sources · dates · limits"
         pill="About the data"
