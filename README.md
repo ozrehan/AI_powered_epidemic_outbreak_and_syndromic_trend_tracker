@@ -1,5 +1,20 @@
 # AI-Powered Epidemic Outbreak & Syndromic Trend Tracker
 
+## 🔗 Live links
+
+- **Live frontend:** https://epidemic-frontend-zjod.onrender.com
+- **Live backend:** https://epidemic-backend-ojze.onrender.com
+- **GitHub repo (this fork):** https://github.com/ozrehan/AI_powered_epidemic_outbreak_and_syndromic_trend_tracker
+- **Upstream (original):** https://github.com/vaishnavi861/AI_powered_epidemic_outbreak_and_syndromic_trend_tracker
+
+> **Honest data note:** built-in case data is IDSP district data
+> 2009–2022, latest week **13 Jun 2022**. The Upload & Forecast
+> page's 2026 projection is a labelled jury demo computed only
+> from an uploaded CSV (demo sample = historical data, not real
+> 2026 counts). Free-tier hosting: the backend sleeps after
+> ~15 minutes idle, so the first load can be slow.
+
+
 A project for public-health surveillance in India. One system that
 watches disease trends, forecasts surges, and warns hospitals before
 beds run out — and the title is literal: a gradient-boosting model
