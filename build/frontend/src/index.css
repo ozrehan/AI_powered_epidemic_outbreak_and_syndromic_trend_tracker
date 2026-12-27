@@ -533,3 +533,10 @@ body { font-size: 16px; }
 .glass-btn { font-size: 15px; }
 
 .font-display { font-family: 'Newsreader', Georgia, serif; }
+
+/* Component polish, every section: readable tables/lists/chips. */
+table { border-collapse: collapse; }
+th { font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: #475569; }
+td, th { padding-top: .55rem; padding-bottom: .55rem; }
+tbody tr { border-bottom: 1px solid #f1f5f9; }
+tbody tr:hover { background: #f8fafc; }

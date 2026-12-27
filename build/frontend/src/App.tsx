@@ -3,7 +3,7 @@
 // Logo left, nav centre, search + Data week right. Light only,
 // no sign-in, no Live Updates claim.
 import { useEffect, useState } from 'react'
-import { Menu, Search, ShieldPlus, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { api } from './api'
 import { useTheme } from './lib/theme'
 import { Toaster } from './components/ui/sonner'
@@ -95,9 +95,7 @@ export default function App() {
             className="flex shrink-0 items-center gap-2.5 text-left"
             aria-label="Epidemic Tracker home"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-black text-white">
-              <ShieldPlus className="h-5 w-5" />
-            </span>
+            <img src="/logo.svg" alt="Epidemic Tracker logo" className="h-10 w-10 rounded-[10px]" />
             <span className="text-lg font-bold leading-tight">
               Epidemic Tracker
             </span>
