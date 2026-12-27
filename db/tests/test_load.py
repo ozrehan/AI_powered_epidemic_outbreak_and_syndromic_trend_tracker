@@ -164,8 +164,12 @@ def test_monday_validation_rejects_non_monday():
 
 
 def test_md5_identifies_file():
-    assert loader.md5_of_file(str(CSV)) == "0e89a886ad162a9a136ad761259dbbe4"
+    # Either the approved file or the deterministic Zenodo rebuild
+    # (scripts/clean_epiclim.py) — same 8,984 rows / 796,427 cases,
+    # Temp formatting differs by under 1e-6 K. Anything else fails.
+    assert loader.md5_of_file(str(CSV)) in loader.KNOWN_MD5S
     assert loader.KNOWN_MD5 == "0e89a886ad162a9a136ad761259dbbe4"
+    assert loader.KNOWN_REBUILD_MD5 == "1c1bd3131ad0be2ef3bb2578d963f88e"
 
 
 def test_row_hash_is_stable():

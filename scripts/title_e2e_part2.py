@@ -20,9 +20,9 @@ for _k in ("no_proxy", "NO_PROXY", "http_proxy", "https_proxy",
            "HTTP_PROXY", "HTTPS_PROXY"):
     os.environ.pop(_k, None)
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "workspace",
-                                "iomp-project", "scripts"))
-sys.path.insert(0, "/home/hatch/workspace/iomp-project/build/backend")
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_REPO, "scripts"))
+sys.path.insert(0, os.path.join(_REPO, "build", "backend"))
 
 import httpx  # noqa: E402
 import psycopg2  # noqa: E402
@@ -32,7 +32,7 @@ DB_URL = os.environ["DATABASE_URL"]
 
 import importlib.util  # noqa: E402
 spec = importlib.util.spec_from_file_location(
-    "e2e", "/home/hatch/workspace/iomp-project/scripts/e2e_test.py")
+    "e2e", os.path.join(_REPO, "scripts", "e2e_test.py"))
 e2e = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(e2e)
 ADMIN_PASSWORD = e2e.ADMIN_PASSWORD

@@ -136,9 +136,10 @@ def main() -> int:
     # the file when the content is numerically identical.
     if len(rows) == 8984 and total_cases == 796427:
         print(f"NOTE: MD5 differs from the approved {EXPECTED_MD5}.")
-        print("The difference is Temp formatting on 116 rows, under")
-        print("1e-6 K — numerically identical. Load it with:")
-        print("  python db/load.py --accept-new-version")
+        print("The difference is Temp formatting, under 1e-6 K —")
+        print("numerically identical. This rebuild MD5 is a known")
+        print("identity in db/load.py (KNOWN_REBUILD_MD5), so")
+        print("python db/load.py loads it without extra flags.")
         return 0
     print(f"WARNING: MD5 does NOT match expected {EXPECTED_MD5}, and")
     print("row/case counts are wrong too. Do not load this file.")

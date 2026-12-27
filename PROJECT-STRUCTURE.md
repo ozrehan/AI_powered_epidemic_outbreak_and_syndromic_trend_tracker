@@ -79,17 +79,21 @@ Status key: ✅ done · 🟡 ready, needs a live run on the laptop · ⬜ not bu
 2. **No live Postgres run yet** — the database was verified against SQLite, not
    real PostgreSQL. The laptop run (`docker compose up` + test queries) is
    still to be done and its numbers compared with `docs/RESULTS.md`.
-3. **No tests yet** — no automated tests for the APIs or the dashboard.
-   The only checks so far are the 4 database test queries and the two
-   notebooks' backtests.
-4. **No Git repo yet** — `.gitignore` is written, but the folder has not been
-   put in Git / GitHub. Do that before Day 4, so the backend has version history.
+3. **Tests exist** — backend pytest suites in `build/backend/tests/`
+   (alerts, bed alerts, hardening, title features, Twilio, and endpoint
+   regressions in `test_endpoints.py`, which needs a loaded Postgres),
+   `db/tests/test_load.py`, `scripts/e2e_test.py` and
+   `scripts/title_e2e_part2.py`. Verified 27 Dec 2026 on the ozrehan
+   fork: 139 backend + 14 db tests passed, e2e 38 + 31 passed.
+4. **Git repo** — on GitHub (vaishnavi861 upstream, ozrehan fork).
 5. **No SHAP yet** — the stack lists SHAP (explain each alert), but neither
    notebook uses it yet. Add it on Day 2 follow-up or Day 4.
 6. **No real bed-count source** — HMIS has no bed numbers (see README.md,
    Honest limits). The "beds needed" number is an estimate until a real
-   source is found. Also `/beds?state=India` returns 404 (found Day 7) —
-   the India total is in the code but the endpoint fails before returning it.
+   source is found. (`/beds?state=India` 404 found Day 7 is fixed: it
+   returns the India total 818,661 with beds-needed null, because
+   forecasts are per state. Regression test in
+   `build/backend/tests/test_endpoints.py`.)
 7. **Nipah track is built (Day 6)** — AES clusters (44 in 17 districts),
    risk-map coordinates and contact-tracing template. Still a backtest on
    data ending Jan 2022, not live surveillance: Telangana has zero AES rows,

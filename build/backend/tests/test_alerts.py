@@ -75,6 +75,10 @@ class FakeProvider:
 def live_env(monkeypatch):
     """Live-mode env for provider tests: SMS_TEST_MODE=0 + dummy creds."""
     monkeypatch.setenv("SMS_TEST_MODE", "0")
+    # Pin the provider too: with SMS_PROVIDER=mock (the Render
+    # setting) is_test_mode() is always True, so caps/paused/retry
+    # paths below would never run and these tests fail.
+    monkeypatch.setenv("SMS_PROVIDER", "msg91")
     monkeypatch.setenv("MSG91_AUTH_KEY", "dummy-key-for-tests")
     monkeypatch.setenv("SMS_SENDER_ID", "EPIDEM")
     monkeypatch.setenv("EMAIL_TEST_MODE", "0")

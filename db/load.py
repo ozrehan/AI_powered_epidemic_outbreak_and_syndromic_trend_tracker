@@ -98,6 +98,15 @@ EXPECTED_COLUMNS = [
     "Longitude", "disease", "cases", "deaths", "preci", "LAI", "Temp",
 ]
 KNOWN_MD5 = "0e89a886ad162a9a136ad761259dbbe4"  # epiclim_clean.csv as approved
+# The same file rebuilt from the Zenodo original by
+# scripts/clean_epiclim.py: identical rows/cases (8,984 / 796,427),
+# Temp formatting differs on some rows by under 1e-6 K, so the MD5
+# differs. Verified 27 Dec 2026 by downloading Final_data.csv from
+# Zenodo record 14580510 and rebuilding. A fresh machine (or Render)
+# only ever has this rebuild, so it is a known identity too — any
+# OTHER md5 still needs --accept-new-version.
+KNOWN_REBUILD_MD5 = "1c1bd3131ad0be2ef3bb2578d963f88e"
+KNOWN_MD5S = {KNOWN_MD5, KNOWN_REBUILD_MD5}
 TEMP_FLAG_LO_C = 0.0
 TEMP_FLAG_HI_C = 45.0
 OUTLIER_CASES = 10_000
@@ -397,10 +406,11 @@ def main():
                   f"{other_version[1]}). Refusing to load a new version "
                   f"without --accept-new-version.", file=sys.stderr)
             return 3
-        if file_md5 != KNOWN_MD5:
-            print(f"NOTE: MD5 {file_md5} is not the approved epiclim_clean.csv "
-                  f"MD5 {KNOWN_MD5}. It will be recorded as a new version; "
-                  f"pass --accept-new-version to proceed.")
+        if file_md5 not in KNOWN_MD5S:
+            print(f"NOTE: MD5 {file_md5} is not a known epiclim_clean.csv "
+                  f"MD5 (approved {KNOWN_MD5}, Zenodo rebuild "
+                  f"{KNOWN_REBUILD_MD5}). It will be recorded as a new "
+                  f"version; pass --accept-new-version to proceed.")
             if not args.accept_new_version:
                 print("ERROR: new file version needs --accept-new-version.",
                       file=sys.stderr)

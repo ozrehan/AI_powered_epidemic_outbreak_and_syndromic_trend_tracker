@@ -269,9 +269,26 @@ class _FakeClient:
         _FakeClient.last = self
 
 
+def _stub_twilio_client(monkeypatch, client_cls):
+    """Point twilio.rest.Client at a fake, installing a stub module
+    first when the twilio library is not installed (the slim Render
+    requirements deliberately omit it). The provider code imports
+    Client lazily, so a stub module exercises the same path."""
+    import types
+    try:
+        import twilio.rest  # noqa: F401
+    except ImportError:
+        twilio_mod = types.ModuleType("twilio")
+        rest_mod = types.ModuleType("twilio.rest")
+        twilio_mod.rest = rest_mod
+        monkeypatch.setitem(sys.modules, "twilio", twilio_mod)
+        monkeypatch.setitem(sys.modules, "twilio.rest", rest_mod)
+    monkeypatch.setattr("twilio.rest.Client", client_cls, raising=False)
+
+
 def test_twilio_lib_path_sends(monkeypatch):
     prov = TwilioProvider(account_sid=SID, auth_token=TOKEN, from_number=FROM)
-    monkeypatch.setattr("twilio.rest.Client", _FakeClient)
+    _stub_twilio_client(monkeypatch, _FakeClient)
     rec = prov.send(TO, "ALERT_WARNING", "EPIDEM", _body())
     assert rec["status"] == "sent"
     assert rec["provider_msg_id"] == "SM" + "0" * 32
@@ -287,7 +304,7 @@ def test_twilio_lib_path_21608_annotated(monkeypatch):
         def __init__(self, sid, token):
             super().__init__(sid, token, fail=True)
 
-    monkeypatch.setattr("twilio.rest.Client", _FailingClient)
+    _stub_twilio_client(monkeypatch, _FailingClient)
     rec = prov.send(TO, "ALERT_WARNING", "EPIDEM", _body())
     assert rec["status"] == "failed"
     assert "21608" in rec["error"]
@@ -362,8 +379,8 @@ def test_pune_test_alert_via_twilio_adapter_test_mode_no_network(monkeypatch):
     monkeypatch.setattr(
         urllib.request, "urlopen",
         lambda *a, **kw: (_ for _ in ()).throw(AssertionError("network called")))
-    monkeypatch.setattr(
-        "twilio.rest.Client",
+    _stub_twilio_client(
+        monkeypatch,
         lambda *a, **kw: (_ for _ in ()).throw(AssertionError("Twilio Client called")))
     alert = {"id": 1, "district_id": 422, "district_name": "Pune",
              "state_ut": "Maharashtra", "disease": "Dengue",
@@ -417,7 +434,7 @@ def test_sms_py_twilio_lib_21608_annotated(monkeypatch):
         def create(self, body, from_, to):
             raise Exception("21608: unverified recipient")
 
-    monkeypatch.setattr("twilio.rest.Client", _FailingClient)
+    _stub_twilio_client(monkeypatch, _FailingClient)
     rec = prov.send(TO, _body())
     assert rec["status"] == "failed"
     assert "21608" in rec["error"]
