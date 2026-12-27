@@ -166,6 +166,9 @@ export default function RiskMap({
       zoomSnap: 0.25,
       zoomDelta: 0.5,
     })
+    // Start centred on India immediately — never world/China view
+    // while GeoJSON loads or if the container resizes late.
+    map.setView([22.5, 82.5], 5)
     mapRef.current = map
     ;(window as unknown as { __riskMap?: L.Map }).__riskMap = map
     map.attributionControl.setPrefix(false)
@@ -224,7 +227,7 @@ export default function RiskMap({
     })
     map.addControl(new LocateControl())
 
-    map.on('dragstart zoomstart', () => {
+    map.on('dragstart', () => {
       userMovedRef.current = true
     })
 
@@ -311,11 +314,11 @@ export default function RiskMap({
         })
         stateBoundsRef.current = sb
 
-        map.fitBounds(bounds, { padding: [8, 8] })
+        map.fitBounds(bounds, { padding: [8, 8], animate: false })
         window.setTimeout(() => {
           if (!cancelled) {
             map.invalidateSize()
-            if (!userMovedRef.current) map.fitBounds(bounds, { padding: [8, 8] })
+            if (!userMovedRef.current) map.fitBounds(bounds, { padding: [8, 8], animate: false })
           }
         }, 600)
         rebuildHighDots()
