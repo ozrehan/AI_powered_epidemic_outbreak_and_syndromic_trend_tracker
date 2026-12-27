@@ -95,7 +95,7 @@ export default function App() {
             className="flex shrink-0 items-center gap-2.5 text-left"
             aria-label="Epidemic Tracker home"
           >
-            <img src="/logo.svg" alt="Epidemic Tracker logo" className="h-10 w-10 rounded-[10px]" />
+            <img src="/logo.webp" alt="Epidemic Tracker logo" className="h-10 w-10 rounded-[10px]" />
             <span className="text-lg font-bold leading-tight">
               Epidemic Tracker
             </span>
