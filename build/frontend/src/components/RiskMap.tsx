@@ -160,7 +160,9 @@ export default function RiskMap({
     const map = L.map(containerRef.current, {
       zoomControl: false,
       attributionControl: true,
-      minZoom: 3,
+      minZoom: 4,
+      maxBounds: L.latLngBounds([2, 60], [42, 105]),
+      maxBoundsViscosity: 0.8,
       maxZoom: 18,
       worldCopyJump: true,
       zoomSnap: 0.25,
@@ -168,7 +170,7 @@ export default function RiskMap({
     })
     // Start centred on India immediately — never world/China view
     // while GeoJSON loads or if the container resizes late.
-    map.setView([22.5, 82.5], 5)
+    map.setView([21.5, 82.0], 5)
     mapRef.current = map
     ;(window as unknown as { __riskMap?: L.Map }).__riskMap = map
     map.attributionControl.setPrefix(false)
@@ -314,11 +316,11 @@ export default function RiskMap({
         })
         stateBoundsRef.current = sb
 
-        map.fitBounds(bounds, { padding: [8, 8], animate: false })
+        map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
         window.setTimeout(() => {
           if (!cancelled) {
             map.invalidateSize()
-            if (!userMovedRef.current) map.fitBounds(bounds, { padding: [8, 8], animate: false })
+            if (!userMovedRef.current) map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
           }
         }, 600)
         rebuildHighDots()
@@ -336,7 +338,7 @@ export default function RiskMap({
         ? new ResizeObserver(() => {
             map.invalidateSize()
             if (!userMovedRef.current && indiaBoundsRef.current) {
-              map.fitBounds(indiaBoundsRef.current, { padding: [8, 8] })
+              map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
             }
           })
         : null
@@ -359,7 +361,7 @@ export default function RiskMap({
       userMovedRef.current = false
       if (indiaBoundsRef.current) {
         map.invalidateSize()
-        map.fitBounds(indiaBoundsRef.current, { padding: [8, 8] })
+        map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
       }
     } else if (focusRequest.kind === 'state') {
       const b = stateBoundsRef.current.get(norm(focusRequest.name))
