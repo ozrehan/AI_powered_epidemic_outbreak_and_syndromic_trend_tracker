@@ -106,6 +106,10 @@ _CORS_ORIGINS += [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(dict.fromkeys(_CORS_ORIGINS)),
+    # Optional regex for hosted-preview origins whose exact subdomain
+    # is not known ahead (e.g. Muse Spaces: https://*.muse.ai).
+    # Set CORS_ORIGIN_REGEX in the environment; unset = exact list only.
+    allow_origin_regex=os.environ.get("CORS_ORIGIN_REGEX") or None,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
