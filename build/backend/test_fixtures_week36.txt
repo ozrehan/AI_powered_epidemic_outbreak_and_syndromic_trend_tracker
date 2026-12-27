@@ -1,0 +1,144 @@
+# Fixture: verbatim excerpts from the real NCDC/IDSP Weekly Outbreak
+# Report, week 36, 2026 (31 Aug – 6 Sep 2026).
+# Source: https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week36_1793856221.pdf
+# Read via the search-index text fetch on 25 Dec 2026 (the PDF itself
+# is blocked to direct download — 403, see docs/IDSP-BACKFILL.md).
+# Layout (line breaks, "|" table marks, split words) is kept as
+# extracted, because that is what the parser has to cope with.
+# Rows: 1448-1452 clean; 1453 disease split across a page break
+# ("Suspected ... Food ... Poisoning" with "Poisoning" ~90 tokens
+# later — goes to review as unrecognised, not guessed);
+# 1454 numbers printed before its ID (goes to review);
+# 1460 + 1461 scrambled numeric blocks (parse via stage 2);
+# 1472 split ID "147"+"2" (goes to review); ZZ bad row (no ID match
+# for a real state/disease — goes to review).
+
+WEEKLY OUTBREAK REPORT
+
+1 | Page
+
+Disease Alerts-Outbreaks reported and responded to by States-UTs through
+
+Integrated Disease Surveillance Program (IDSP)
+
+##### th Week (31st August 2026 to 6th September 2026)
+
+##### 36 District wise disease alerts-outbreaks reported in the 36th week 2026
+
+### 36 th Week Map
+
+### Reporting Status of States-UT’s
+
+No. of States-UT’s Submitted outbreak report (including NIL report)  17 No. of States-UT’s Submitted ‘NIL’ outbreak report  0
+
+#### INTEGRATED DISEASE SURVEILLANCE PROGRAMME
+
+#### NATIONAL CENTRE FOR DISEASE CONTROL
+
+2 | Page
+
+##### th week th week 2026 36
+
+23 District wise disease alerts-outbreaks reported in the 36
+
+36 th Week Map
+
+3 | Page
+
+Name of DiseaseIllness No. of No. of Date of Start Date of Current
+
+Unique ID.  Name of StateUT
+
+| Cases District Deaths Reporting of Outbreak | Status  Comments- Action Taken |  |
+
+| AS/KOK/2026/36/1448  Assam  Kokrajhar  Measles  11  0  3/9/2026  4/9/2026  Under |  | Cases of fever with maculopapular rash |
+
+|  | Surveillance | were reported from Villages Thakurpur |
+
+| AS/LAK/2026/36/1449  Assam  Lakhimpur  Suspected 30  0  6/9/2026  6/9/2026  Under |  | Cases of abdominal pain, vomiting and |
+
+| Food | Surveillance | loose motion were reported from |
+
+| Poisoning |  | Village  Sawkuchi,  Sub-District |
+
+AS/LAK/2026/36/1450  Assam  Lakhimpur Chickenpo x 6 0  1/9/2026  2/9/2026  Under Cases of fever with vesicular rash were
+
+Surveillance reported from Village Sandahkhowa,
+
+AS/MAR/2026/36/1451  Assam  Marigaon  Fever  20 0  2/9/2026  2/9/2026  Under Cases of fever with body pain were
+
+Surveillance reported from Village Titatala, Sub
+
+AS/MAR/2026/36/1452  Assam  Marigaon  Shigellosis  33
+
+0  2/9/2026  2/9/2026  Under Cases of abdominal pain with loose
+
+Surveillance motion, fever and headache, with some
+
+AS/NAL/2026/36/1453  Assam  Nalbari  Suspected 37
+
+0  31 Cases of loose watery stool, vomiting
+
+-08 -2026  2/9/2026  Under
+
+Surveillance and stomach pain were reported from
+
+Food
+
+Villages Chamata and Kaihati, Sub
+
+-District Pachim Nalbari, District Nalbari. District RRT investigated the outbreak. Both children and adults were affected.
+
+Poisoning
+
+9  0  5/9/2026  5/9/2026  Under BR/GOP/2026/36/1454  Bihar  Gopalganj  Suspected |  | Cases of fever and abdominal pain were
+
+| Typhoid | Surveillance | reported in Village Kukur Bhukka, SubDistrict Gopalganj, District Gopalganj. |
+
+0  2/9/2026  2/9/2026  Under Cases of fever with parotid gland
+
+KL/MAL/2026/36/1460  Kerala  Malappura m Suspected 38
+
+Surveillance were reported from Village Parappur,
+
+Food
+
+Sub
+
+Poisoning
+
+-District  Tirurangadi,  District Malappuram. District RRT investigated the outbreak. The most affected age group was 2 -14 years. All cases had a common
+
+0  2/9/2026  2/9/2026  Under Cases of fever with parotid gland
+
+KL/THR/2026/36/1461  Kerala  Thrissur  Mumps  126
+
+Surveillance swelling were reported from Village
+
+Madakkathara, Sub
+
+-District and District
+
+Thrissur. District RRT investigated the outbreak. The cases were reported from St. Elizabeth English Medium School, Ponganamkad. The affected age group was 4 to
+
+14 years. 3 throat swab and serum samples were collected and sent to ICMR
+
+-NIV Alappuzha, tested
+
+positive for mumps (RT -PCR).
+
+Community awareness and health education given by the peripheral team on isolation of cases, spread of infection, hygiene and sanitation.
+
+0  2/9/2026  2/9/2026  Under MH/MUM/2026/36/147 Maharashtra  Mumbai |  | Cases of vomiting, loose stool,
+
+Suburban Gastroente 2 | Surveillance | abdominal pain, fever, and giddiness
+
+ritis |  | were reported from Sundar Baug, Kurla
+
+ZZ/XXX/2026/36/9999  Nowhere  Somewhere  Unparseable  --  --  no dates here at all
+
+24 | Page
+
+# COVID-19 STATUS
+
+COVID-19 was declared as a pandemic on 11th March, 2020.

@@ -1,0 +1,68 @@
+# .gitignore — what Git must NOT track in this project
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# --- Jupyter notebooks ---
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- Database (Day 3) ---
+# The Postgres data volume lives in Docker, not in Git.
+pgdata/
+*.db
+*.sqlite3
+
+# --- Data files: NOT in Git ---
+# The datasets are large and downloaded from public sources. Anyone who
+# clones this repo downloads them again from the links in README.md:
+# - EpiClim: Zenodo record 14580510
+#   https://doi.org/10.5281/zenodo.14580510
+#   (original MD5 a6c961b95a454226e4720ae1745f9f16)
+# - HMIS 2010-11: AIKosh (IndiaAI) / data.gov.in
+# - Nipah history: built from Rajya Sabha Q.439 + WHO DON634 (see data/README.md)
+# Keep a copy of the CSVs in the project folder on your laptop, but do not
+# commit them — Git is for code, not for 8,984-row data files.
+data/*.csv
+# IDSP auto-fetch: downloaded PDFs (large, re-downloadable) and run state
+# are runtime data, not source. The seed URL list
+# data/idsp_known_urls.json IS committed (it is the discovery record).
+data/idsp_pdfs/
+data/idsp_fetch_state.json
+data/idsp_auto_fetch_state.json
+data/idsp_cdx_urls.json
+# The proofs folder is also large; keep the PDFs you show the guide, but
+# do not commit downloaded web pages.
+proofs/*.html
+
+# --- Build outputs ---
+build/database.zip
+build/notebooks/*.png
+.DS_Store
+
+# --- SMS + auth runtime state (Limits 3 & 4, 25 Dec 2026) ---
+# users.json holds password HASHES only, but it is still credentials
+# material — never commit it. sms_outbox.json is a local test record.
+build/backend/users.json
+build/backend/sms_outbox.json
+
+# --- Frontend (Day 5) ---
+build/frontend/node_modules/
+build/frontend/dist/
+build/frontend/tsconfig.tsbuildinfo
+
+# --- Phase 1 ---
+.pytest_cache/
+db/__pycache__/
+db/tests/__pycache__/
+build/backend/lab_results.json
+
+# --- Native run (no Docker) ---
+# Runtime logs + pid files from ./start_native.sh — never commit.
+logs/
+.native_pids

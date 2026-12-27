@@ -1,0 +1,247 @@
+{
+ "generated": "2026-12-26",
+ "listing_coverage": {
+  "2022": "weeks 1-52 listed",
+  "2023": "weeks 1-50 listed except week 15; weeks 51-52 not listed",
+  "2024": "weeks 1-52 listed",
+  "2025": "weeks 1-52 listed",
+  "2026": "weeks 1-38 listed",
+  "source": "NCDC listing page crawl 2026-12-12 19:54 UTC, plus ISAMID 29 Nov 2026 note for 2026 week 38"
+ },
+ "note": "Exact NCDC weekly-outbreak PDF URLs. Every URL here was returned verbatim by a search index or recorded in docs/IDSP-BACKFILL.md. NEVER construct a suffix by guessing: the numeric suffix is an upload epoch timestamp and cannot be derived from the week number. Weeks with no URL here are listed-but-URL-unknown; they are found via the Wayback CDX enumeration or a fresh search-index harvest (see scripts/idsp_auto_fetch.py).",
+ "urls": [
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2022/week22.pdf",
+   "week": 22,
+   "year": 2022
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2022/week45.pdf",
+   "week": 45,
+   "year": 2022
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2022/week49.pdf",
+   "week": 49,
+   "year": 2022
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2022/week50.pdf",
+   "week": 50,
+   "year": 2022
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2022/week52.pdf",
+   "week": 52,
+   "year": 2022
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2023/week32.pdf",
+   "week": 32,
+   "year": 2023
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2023/week37.pdf",
+   "week": 37,
+   "year": 2023
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2023/week40.pdf",
+   "week": 40,
+   "year": 2023
+  },
+  {
+   "note": "no numeric suffix on this older PDF",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2023/week45.pdf",
+   "week": 45,
+   "year": 2023
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2023/week50_1788952212.pdf",
+   "week": 50,
+   "year": 2023
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2024/week30_1788951797.pdf",
+   "week": 30,
+   "year": 2024
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2024/week36_1788951892.pdf",
+   "week": 36,
+   "year": 2024
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2024/week48_1788952041.pdf",
+   "week": 48,
+   "year": 2024
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2024/week51_1788952079.pdf",
+   "week": 51,
+   "year": 2024
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2024/week52_1788952090.pdf",
+   "week": 52,
+   "year": 2024
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week1_1788948201.pdf",
+   "week": 1,
+   "year": 2025
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week4_1788950209.pdf",
+   "week": 4,
+   "year": 2025
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week11_1788950540.pdf",
+   "week": 11,
+   "year": 2025
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week14_1788950590.pdf",
+   "week": 14,
+   "year": 2025
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week15_1788950605.pdf",
+   "week": 15,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week22_1788950742.pdf",
+   "week": 22,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week45_1788951083.pdf",
+   "week": 45,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week46_1788951104.pdf",
+   "week": 46,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week48_1788951132.pdf",
+   "week": 48,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week50_1788951159.pdf",
+   "week": 50,
+   "year": 2025
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2025/week51_1788951172.pdf",
+   "week": 51,
+   "year": 2025
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week9_1788856576.pdf",
+   "week": 9,
+   "year": 2026
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week23_1788856825.pdf",
+   "week": 23,
+   "year": 2026
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week26_1788856902.pdf",
+   "week": 26,
+   "year": 2026
+  },
+  {
+   "source": "docs/IDSP-BACKFILL.md",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week27_1788856919.pdf",
+   "week": 27,
+   "year": 2026
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week31_1790077762.pdf",
+   "week": 31,
+   "year": 2026
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week33_1791440820.pdf",
+   "week": 33,
+   "year": 2026
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week34_1792755440.pdf",
+   "week": 34,
+   "year": 2026
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week35_1793611737.pdf",
+   "week": 35,
+   "year": 2026
+  },
+  {
+   "note": "already imported 2026-12-26 from the Wayback snapshot of this URL; recorded in idsp_imports as manual:pdf:week36_1793856221.pdf \u2014 do NOT re-import under the real URL (dedup is by source_url, so a second import would double-count the 44 rows)",
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week36_1793856221.pdf",
+   "week": 36,
+   "year": 2026
+  },
+  {
+   "source": "search-index 2026-12-26",
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week37_1794379575.pdf",
+   "week": 37,
+   "year": 2026
+  },
+  {
+   "year": 2026,
+   "week": 38,
+   "url": "https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week38_1795429480.pdf",
+   "source": "idsp_imports record 2026-12-26 (imported 40 ok rows + 3 review = 43, matching ISAMID's 43 entries)",
+   "note": "already imported 2026-12-26; fetcher skips it via the DB week check"
+  }
+ ]
+}

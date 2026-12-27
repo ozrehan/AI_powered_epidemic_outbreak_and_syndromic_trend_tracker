@@ -1,0 +1,34 @@
+# Day 3 — Database for the epidemic tracker
+# PostgreSQL 16 + TimescaleDB, in one container.
+# Easiest way to run it on a Windows laptop: Docker Desktop.
+# No Postgres install needed on the laptop itself.
+
+services:
+  db:
+    # TimescaleDB image: normal PostgreSQL plus the time-series part.
+    image: timescale/timescaledb:latest-pg16
+    container_name: epidemic_db
+    restart: unless-stopped
+    environment:
+      # Change these in a .env file next to this file, or keep the
+      # defaults for a laptop that nobody else can reach.
+      # NEVER put a real password in a file you share or upload.
+      POSTGRES_DB: ${POSTGRES_DB:-epidemic_tracker}
+      POSTGRES_USER: ${POSTGRES_USER:-epidemic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      # Your laptop's port 5432 -> the container's port 5432.
+      # If port 5432 is already taken on your laptop, change the
+      # first number, e.g. "5433:5432", and use 5433 in DATABASE_URL.
+      - "5432:5432"
+    volumes:
+      # Keeps the data when the container is stopped and started again.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-epidemic} -d $${POSTGRES_DB:-epidemic_tracker}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

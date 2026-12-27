@@ -1,0 +1,21 @@
+# Render backend — slim requirements (see build/Dockerfile.backend-render
+# and docs/RENDER-DEPLOY.md). Same versions as requirements.txt where
+# they overlap, minus the heavy optional packages:
+#   - NO prophet (legacy /forecast only; guarded by PROPHET_AVAILABLE,
+#     answers 503 honestly without it — the product forecast is
+#     forecast2, which uses scikit-learn below and IS included)
+#   - NO xgboost / shap (second opinion only; imported lazily, the
+#     observed-surge alert still works without them)
+#   - NO twilio (SMS stays in mock/test mode on Render)
+# Everything the product needs to run is here: FastAPI, Postgres,
+# the HGB forecast model, IDSP PDF parsing, JWT login, email.
+fastapi==0.168.4
+uvicorn==0.38.0
+pandas==2.1.4
+psycopg2-binary
+python-multipart
+scikit-learn
+pypdf
+PyJWT==2.10.1
+bcrypt==4.1.3
+httpx

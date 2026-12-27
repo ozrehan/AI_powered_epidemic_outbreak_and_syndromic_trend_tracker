@@ -1,0 +1,114 @@
+# Phase 1 — one-command setup (product), full stack — DOCKER, OPTIONAL.
+# Docker is NOT required any more. The default for the laptop is the
+# native setup (local Postgres 16, no containers):
+#   ./setup_native.sh  (Linux)  or  .\setup_native.ps1  (Windows)
+# This file still works unchanged for anyone who prefers Docker:
+# PostgreSQL 16 + TimescaleDB, FastAPI backend, React dashboard.
+# The database is the ONLY source of truth.
+# Usage (repo root):  docker compose up --build
+#   or:              ./setup.sh        (Linux/macOS)
+#                    .\setup.ps1       (Windows PowerShell)
+# The setup scripts run migrations and load data/epiclim_clean.csv.
+# `docker compose up` alone starts db + backend + frontend; run a
+# setup script (or the manual commands in db/README.md) to load data.
+# Until data is loaded the backend answers 404 ("No data") — there
+# is no CSV-fallback mode (removed 25 Dec 2026).
+#
+# Secrets: POSTGRES_PASSWORD and JWT_SECRET come from the environment
+# or a .env file (never committed). Compose FAILS with a clear error
+# if JWT_SECRET is missing. The 'changeme' default for the database
+# password is for a laptop nobody else can reach; set a real one
+# before any shared or hosted run.
+#
+# NOT TESTED LIVE (25 Dec 2026): there is no Docker in the sandbox
+# where this file was written, so `docker compose up` was never run
+# here. The YAML was syntax-checked only (python yaml). First live
+# run is on the laptop.
+
+services:
+  db:
+    # TimescaleDB 2.31.2 on PostgreSQL 16, pinned (tag taken from
+    # Docker Hub tags, 25 Dec 2026). If the pull ever fails, fall
+    # back to timescale/timescaledb:latest-pg16.
+    image: timescale/timescaledb:2.31.2-pg16
+    container_name: epidemic_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-epidemic_tracker}
+      POSTGRES_USER: ${POSTGRES_USER:-epidemic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-epidemic} -d $${POSTGRES_DB:-epidemic_tracker}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    # FastAPI backend (build/backend/). Built from
+    # build/Dockerfile.backend with the repo root as context.
+    build:
+      context: .
+      dockerfile: build/Dockerfile.backend
+    container_name: epidemic_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Same user/password/db as the db service, so one .env
+      # changes both. The backend talks to the db container by its
+      # service name `db`, not localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-epidemic}:${POSTGRES_PASSWORD:-changeme}@db:5432/${POSTGRES_DB:-epidemic_tracker}
+      # Required: auth.py refuses to start without a JWT secret of
+      # at least 32 characters. Generate one with:
+      #   python -c "import secrets; print(secrets.token_hex(32))"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required — set it in .env (see build/backend/.env.example)}
+      # SMS alerts stay in mock mode (recorded, never sent) unless
+      # the user deliberately configures a real provider.
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      # python:3.12-slim has no curl, so check with Python itself.
+      # '/' is the backend root route; it answers once the server
+      # is up (a forecast is NOT needed for health).
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    # React dashboard (build/frontend/). Runs the Vite dev server,
+    # not a static build: the backend has no CORS, so the dashboard
+    # only reaches it through the Vite /api proxy
+    # (see build/frontend/vite.config.ts).
+    build:
+      context: .
+      dockerfile: build/Dockerfile.frontend
+    container_name: epidemic_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Inside Docker the backend is the `backend` container, not
+      # localhost. On a laptop without Docker this defaults to
+      # http://127.0.0.1:8000, so local dev is unchanged.
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    healthcheck:
+      # node:20-slim has no curl; use fetch from node itself.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

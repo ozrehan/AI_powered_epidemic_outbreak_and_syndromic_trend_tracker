@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Map-first command screen. Light by default; .dark on <html> switches
+   the same variables. Risk colours are identical in both themes so a
+   colour always means the same thing. */
+
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --ink: #12212e;
+  --ink-soft: #33475a;
+  --brand-soft: #e6f4f1;
+  --danger-soft: #fdecea;
+  --warn-soft: #fef3d7;
+  --ok-soft: #e6f4ea;
+  --map-bg: #dfe8ec;
+  --risk-high: #b42318;
+  --risk-watch: #d97706;
+  --risk-low: #1e7d32;
+  --risk-nodata: #94a3b8;
+  color-scheme: light;
+
+  /* shadcn/ui tokens (HSL triplets, no #). --primary is the teal
+     brand and --destructive the existing danger red, so shadcn
+     components keep this app's look. --border / --muted are the
+     shadcn tokens now; the old hex --border / --muted are gone —
+     screens use text-muted-foreground and border-line instead. */
+  --background: 210 20% 96%;
+  --foreground: 207 40% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 207 40% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 207 40% 13%;
+  --primary: 174 77% 26%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 20% 94%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 16% 93%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 168 50% 93%;
+  --accent-foreground: 174 77% 26%;
+  --destructive: 4 76% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 174 77% 26%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #16213a;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --brand-soft: #134e4a;
+  --danger-soft: #450a0a;
+  --warn-soft: #451a03;
+  --ok-soft: #052e16;
+  --map-bg: #1e293b;
+  color-scheme: dark;
+
+  /* shadcn/ui tokens, dark. The "black card" of the hero style is
+     near-black in both themes (see .hero-card in this file). */
+  --background: 222 47% 11%;
+  --foreground: 210 40% 96%;
+  --card: 217 33% 17%;
+  --card-foreground: 210 40% 96%;
+  --popover: 217 33% 17%;
+  --popover-foreground: 210 40% 96%;
+  --primary: 174 72% 41%;
+  --primary-foreground: 222 47% 11%;
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 96%;
+  --muted: 215 25% 27%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 172 66% 16%;
+  --accent-foreground: 172 80% 80%;
+  --destructive: 4 70% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 25% 27%;
+  --input: 215 25% 27%;
+  --ring: 172 66% 50%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dark :focus-visible {
+  outline-color: #2dd4bf;
+}
+
+/* MapLibre canvas + controls. */
+.maplibregl-map {
+  font-family: inherit;
+}
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+}
+.maplibregl-ctrl-group button {
+  background: transparent !important;
+}
+.dark .maplibregl-ctrl-group button span {
+  filter: invert(0.85);
+}
+.maplibregl-popup-content {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--surface) !important;
+}
+
+/* Hero card — one black rounded card on the flowing white
+   background. In dark theme the card is near-black with a faint
+   border, on the dark flowing background. */
+.hero-card {
+  background: #111827;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
+}
+.dark .hero-card {
+  background: #05070d;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Subtle 3D depth for cards/panels — layered soft shadows, and a
+   slight tilt on hover for desktop pointers only. Never on mobile
+   (no hover there) and never on the map itself. */
+.depth-card {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 8px 20px rgba(15, 23, 42, 0.08);
+}
+.dark .depth-card {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .tilt-3d {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transform-style: preserve-3d;
+  }
+  .tilt-3d:hover {
+    transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-2px);
+  }
+}
+
+/* Thin scrollbars for the side panel / feed. */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}

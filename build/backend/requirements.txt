@@ -1,0 +1,37 @@
+# Day 4 backend — what to install
+# Run: pip install -r requirements.txt
+#
+# prophet 1.6.0 is pinned because that is the version Day 4 was
+# tested with in this sandbox. Prophet also needs CmdStan (its
+# maths engine): the first time the server fits a forecast it
+# downloads and builds CmdStan by itself, which takes a few
+# minutes and needs internet. If that fails, the /forecast API
+# answers 503 and says so plainly instead of inventing numbers.
+fastapi==0.168.4
+uvicorn==0.38.0
+pandas==2.1.4
+prophet==1.6.0
+psycopg2-binary
+# python-multipart IS needed now: POST /ingest takes a CSV file upload.
+python-multipart
+# XGBoost (Day 2 model) + SHAP (alert explanations). SHAP was
+# verified to install and run in the sandbox (shap 0.54.1 with
+# xgboost 3.5.0). If SHAP cannot be imported at runtime, the
+# alert code falls back to XGBoost feature-importance and says so.
+xgboost
+shap
+scikit-learn
+# httpx is only for testing the app from a script; not needed to run it.
+httpx
+# pypdf: Stage 3 IDSP PDF parsing (idsp.py / scripts/fetch_idsp.py).
+pypdf
+
+# --- SMS alerts + login/roles (Limits 3 & 4, 25 Dec 2026) ---
+# sms.py: Twilio provider (uses the twilio library when installed;
+# otherwise a stdlib urllib fallback to the same API — see sms.py).
+# auth.py: PyJWT for tokens; bcrypt (called directly, NOT passlib —
+# passlib 1.7.4 is broken with bcrypt >= 4.1). Versions pinned to
+# the ones verified in the sandbox venv on 25 Dec 2026.
+PyJWT==2.10.1
+twilio==9.8.0
+bcrypt==4.1.3

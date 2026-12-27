@@ -1,0 +1,9 @@
+# Keep the Docker build context small and keep secrets out of images.
+# This file is read from the build context root (the repo root).
+node_modules
+__pycache__
+*.pyc
+.venv
+.git
+dist
+*.zip

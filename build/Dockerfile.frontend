@@ -1,0 +1,26 @@
+# Full-stack Dockerfile — frontend (Day 5 React + Vite)
+# Build context is the repo root (see build/docker-compose.yml):
+#   build:
+#     context: ..
+#     dockerfile: build/Dockerfile.frontend
+#
+# Runs the Vite dev server (`npm run dev`), not a static build:
+# the backend has no CORS, so the dashboard only reaches it through
+# the Vite /api proxy. The proxy target is set by the
+# VITE_API_PROXY_TARGET environment variable in docker-compose.yml
+# (see build/frontend/vite.config.ts).
+
+FROM node:20-slim
+
+WORKDIR /app/frontend
+
+# Install dependencies first, on their own layer, so rebuilding after
+# a code change does not re-download everything.
+COPY build/frontend/package.json build/frontend/package-lock.json ./
+RUN npm ci
+
+COPY build/frontend/ ./
+
+# The dev server port. The command (with --host 0.0.0.0) comes from
+# docker-compose.yml so it stays visible in one place.
+EXPOSE 5173

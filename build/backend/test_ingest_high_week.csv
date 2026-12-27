@@ -1,0 +1,9 @@
+date,year,week,state_ut,district,Latitude,Longitude,disease,cases,deaths,preci,LAI,Temp
+2022-05-23,2022,21,Maharashtra,Pune,18.521,73.854,Dengue,28,0,0.028,12.0,308.5
+2022-05-23,2022,21,Maharashtra,Nagpur,21.15,79.082,Dengue,22,0,0.045,15.0,305.2
+2022-05-23,2022,21,Maharashtra,Thane,19.194,72.97,Dengue,18,0,0.031,9.0,306.8
+2022-05-23,2022,21,Maharashtra,Nashik,20.011,73.79,Dengue,15,0,0.022,18.0,304.1
+2022-05-23,2022,21,Maharashtra,Aurangabad,19.877,75.339,Dengue,12,0,0.038,11.0,307.3
+2022-05-23,2022,21,Maharashtra,Kolhapur,16.703,74.241,Dengue,10,0,0.026,14.0,303.6
+2022-05-23,2022,21,Maharashtra,Satara,17.636,74.298,Dengue,8,0,0.033,10.0,305.9
+2022-05-23,2022,21,Maharashtra,Ahmednagar,19.163,74.858,Dengue,7,0,0.03,13.0,306.6

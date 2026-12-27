@@ -1,0 +1,52 @@
+Pooled XGBoost backtest — one-step-ahead, train to 2020, test 2021
+(Bihar: no 2021 data at all, so train to 2018 / test 2019)
+
+Telangana: 52 test weeks, actual 17 cases | MAE 3.4 | RMSE 3.4
+   actual:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 8, 0]
+   predicted: [2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.9, 3.6, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 5.1, 3.6, 3.6, 3.6, 4.8]
+Uttar Pradesh: 46 test weeks, actual 7034 cases | MAE 160.8 | RMSE 851.0
+   actual:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 182, 5768, 32, 11, 200, 568, 16, 12, 183, 12, 0, 0, 43]
+   predicted: [2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 4.0, 2.7, 3.5, 3.9, 3.9, 3.9, 3.9, 3.9, 3.9, 36.4, 0.0, 144.1, 263.8, 0.0, 228.4, 48.6, 70.7, 172.7, 28.9, 10.7, 10.7]
+Maharashtra: 52 test weeks, actual 465 cases | MAE 10.5 | RMSE 16.7
+   actual:    [0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 2, 0, 0, 7, 0, 67, 11, 3, 5, 62, 11, 51, 0, 5, 37, 26, 54, 0, 0, 16, 11, 6, 5, 0, 1, 14, 0, 1, 0, 0, 13, 0, 0]
+   predicted: [2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 10.1, 5.2, 3.9, 3.9, 2.8, 2.8, 2.8, 2.8, 2.8, 15.4, 8.7, 7.3, 7.3, 2.8, 2.8, 2.8, 4.0, 2.8, 15.4, 11.1, 8.1, 8.8, 16.1, 15.8, 21.8, 13.0, 8.8, 18.8, 16.6, 24.0, 13.0, 8.1, 10.5, 10.3, 8.5, 8.8, 5.7, 4.8, 6.5, 6.1, 5.5, 5.2, 4.0, 5.9, 5.8]
+Bihar: 50 test weeks, actual 118 cases | MAE 5.9 | RMSE 11.6
+   actual:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 5, 0, 75, 7, 0, 0, 0, 0, 0, 21]
+   predicted: [3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.1, 3.5, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 4.0, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 19.0, 18.0, 14.7, 14.7, 3.6, 3.6, 3.6]
+
+Secondary check — train to 2021, test 2022 (thin year, few weeks):
+Maharashtra 2022: 20 test weeks, actual 53 cases | MAE 4.6 | RMSE 7.5
+Telangana 2022: 10 test weeks, actual 6 cases | MAE 2.4 | RMSE 2.5
+Forecasts — recursive 4-week pooled forecast
+
+Telangana: 47 raw reports, 2530 cases, last week 2022-03-07, forecast from 2022-03-14
+   label: Limited data — high uncertainty, use with caution
+   interval: prediction +/- 1.96 x residual sigma (sigma=38.7, from state's own training residuals); lower bound clipped at 0
+   2022-03-14: 2.8 [0.0 – 78.6]
+   2022-03-21: 2.8 [0.0 – 78.6]
+   2022-03-28: 2.8 [0.0 – 78.6]
+   2022-04-04: 3.5 [0.0 – 79.3]
+Uttar Pradesh: 57 raw reports, 9769 cases, last week 2021-11-15, forecast from 2021-11-22
+   label: Limited data — high uncertainty, use with caution
+   interval: prediction +/- 1.96 x residual sigma (sigma=174.9, from state's own training residuals); lower bound clipped at 0
+   2021-11-22: 26.3 [0.0 – 369.2]
+   2021-11-29: 24.7 [0.0 – 367.5]
+   2021-12-06: 24.7 [0.0 – 367.5]
+   2021-12-13: 24.7 [0.0 – 367.5]
+Bihar: 34 raw reports, 9501 cases, last week 2019-12-16, forecast from 2019-12-23
+   label: Limited data — high uncertainty, use with caution
+   interval: prediction +/- 1.96 x residual sigma (sigma=105.7, from state's own training residuals); lower bound clipped at 0
+   2019-12-23: 4.9 [0.0 – 212.2]
+   2019-12-30: 4.3 [0.0 – 211.6]
+   2020-01-06: 11.6 [0.0 – 218.9]
+   2020-01-13: 14.2 [0.0 – 221.4]
+Delhi: REFUSED — No forecast for Dengue in Delhi: only 18 raw reports in the data (fewer than 20). That is not a series to forecast from — a handful of isolated reports, however large, cannot support a weekly forecast. Collect more weekly reports first.
+Gujarat: REFUSED — No forecast for Dengue in Gujarat: only 13 raw reports in the data (fewer than 20). That is not a series to forecast from — a handful of isolated reports, however large, cannot support a weekly forecast. Collect more weekly reports first.
+Maharashtra: 378 raw reports, 10548 cases, last week 2022-05-16, forecast from 2022-05-23
+   label: Limited data — high uncertainty, use with caution
+   interval: prediction +/- 1.96 x residual sigma (sigma=73.7, from state's own training residuals); lower bound clipped at 0
+   2022-05-23: 14.4 [0.0 – 159.0]
+   2022-05-30: 10.8 [0.0 – 155.4]
+   2022-06-06: 9.6 [0.0 – 154.1]
+   2022-06-13: 9.6 [0.0 – 154.1]
+

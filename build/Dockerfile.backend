@@ -1,0 +1,32 @@
+# Full-stack Dockerfile — backend (Day 4 FastAPI)
+# Build context is the repo root (see build/docker-compose.yml):
+#   build:
+#     context: ..
+#     dockerfile: build/Dockerfile.backend
+# This file lives in build/ so build/backend/ stays untouched.
+#
+# Data is NOT copied into the image. The cleaned EpiClim CSV is
+# mounted at run time at /app/data (see docker-compose.yml), because
+# the backend code looks for it at <repo>/data/epiclim_clean.csv,
+# which is /app/data/epiclim_clean.csv when the code is at /app/backend.
+
+FROM python:3.12-slim
+
+# Prophet builds CmdStan (its maths engine) on the first forecast,
+# and that needs a C++ compiler. Without build-essential the first
+# /forecast call would fail inside the container. The compiler is
+# only used at run time for that one build; nothing else needs it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/backend
+
+COPY build/backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY build/backend/ .
+
+# uvicorn listens on 8000; the command (with --host 0.0.0.0) comes
+# from docker-compose.yml so it stays visible in one place.
+EXPOSE 8000

@@ -1,0 +1,32 @@
+# Render backend Dockerfile (slim) — see docs/RENDER-DEPLOY.md.
+# Same layout as build/Dockerfile.backend, but installs
+# requirements-render.txt instead of requirements.txt.
+#
+# Why slim: the full requirements install Prophet (CmdStan C++
+# build), XGBoost, SHAP and Twilio. All four are lazy/guarded imports
+# in the backend code — Prophet is guarded by PROPHET_AVAILABLE, and
+# XGBoost/SHAP are imported inside their functions — so the product
+# runs without them. What changes without them, honestly:
+#   - GET /forecast (legacy Prophet case-count forecast) answers 503
+#     "Prophet is not installed" instead of numbers. That endpoint
+#     is legacy: the product forecast is GET /forecast2 (gradient
+#     boosting, scikit-learn — included here) and it works.
+#   - GET /alerts/xgboost-check still raises the observed-surge
+#     alert; only the XGBoost second opinion + SHAP reasons are
+#     unavailable, and the endpoint says so.
+#   - SMS stays in mock/test mode (no Twilio library, no real SMS).
+# The slim image builds far faster and fits Render's free 512 MB
+# service. If you need the legacy Prophet endpoint on Render, use
+# build/Dockerfile.backend instead and a paid (1 GB+) plan.
+
+FROM python:3.12-slim
+
+WORKDIR /app/backend
+
+COPY build/backend/requirements-render.txt .
+RUN pip install --no-cache-dir -r requirements-render.txt
+
+COPY build/backend/ .
+
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

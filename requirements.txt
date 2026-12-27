@@ -1,0 +1,37 @@
+# Requirements — Python packages for this project
+#
+# Pinned versions are the ones that actually ran and were verified:
+# - the local run used the venv at ~/.venv-day1
+# - the Colab run used Google Colab's own packages (see the note below)
+# Packages for Day 4 (backend) are listed unpinned: they are NOT installed
+# or verified yet. Pin them only after Day 4 runs.
+
+# --- Modelling (verified: local venv, 23 Dec 2026) ---
+prophet==1.6.0
+xgboost==3.5.0
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+numpy==2.5.5
+
+# --- Database loading (Day 3) ---
+# psycopg2-binary is NOT installed in the local venv yet — the database was
+# verified with SQLite, not live Postgres. Install it before running
+# build/database/load_data.py on your laptop, then pin the version you get.
+psycopg2-binary
+
+# --- Backend (Day 4 — not built yet, do not install just for Day 1-3) ---
+fastapi
+uvicorn
+
+# Note: in Google Colab the same notebooks ran with Colab's own versions:
+# prophet 1.6.0, xgboost 3.4.1, pandas 2.2.3, scikit-learn 1.6.1,
+# matplotlib 3.10.0, numpy 2.4.6 — and gave the exact same MAE/RMSE numbers
+# as the local run above. Either set of versions works for Day 1 and Day 2.
+
+# --- Limits integration (25 Dec 2026) — SMS + login/roles ---
+# Pinned to the versions verified in the sandbox venv; also listed in
+# build/backend/requirements.txt, which is the file the backend installs.
+PyJWT==2.10.1
+twilio==9.8.0
+bcrypt==4.1.3

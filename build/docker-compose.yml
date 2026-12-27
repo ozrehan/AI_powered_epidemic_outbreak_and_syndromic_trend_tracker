@@ -1,0 +1,134 @@
+# Full stack — database + backend + dashboard, one command
+# ============================================================
+# Starts the whole epidemic tracker on a Windows laptop:
+#   1. db       — PostgreSQL 16 + TimescaleDB (same image as Day 3)
+#   2. backend  — FastAPI (Day 4), on port 8000
+#   3. frontend — React dashboard (Day 5), on port 5173
+#
+# ONE COMMAND (in this folder, `iomp-project/build/`):
+#   docker compose up --build
+#
+# Then open:
+#   Dashboard:  http://localhost:5173
+#   Backend docs: http://127.0.0.1:8000/docs
+#
+# FIRST TIME ONLY — load the data into the database (once):
+#   The database starts with empty tables (schema + model scores
+#   are created automatically, see below). Load the real data with:
+#     pip install pandas psycopg2-binary
+#     $env:DATABASE_URL="postgresql://epidemic:YOUR_PASSWORD@localhost:5432/epidemic_tracker"
+#     python database/load_data.py
+#   Expected: cases_weekly 8,984 rows, hospitals 133,464 rows.
+#   Until you do this, the backend is in postgres mode with empty
+#   tables, so /trend and /forecast will answer 404 ("No data").
+#   The backend requires the database — there is no CSV-fallback
+#   mode (removed 25 Dec 2026).
+#
+# DO NOT run this file and build/database/docker-compose.yml at the
+# same time: both use port 5432 and the container name epidemic_db.
+# Stop the database-only one first: `docker compose stop` in
+# build/database/, or `docker compose down` here before starting it.
+#
+# PASSWORDS: there is NO default password. Copy build/.env.example
+# to build/.env and put a real password in POSTGRES_PASSWORD —
+# compose fails with a clear error if it is missing. NEVER commit
+# a real password, and never put one in a file you share or upload.
+#
+# NOT TESTED LIVE (24 Dec 2026): there is no Docker in the sandbox
+# where this file was written, so `docker compose up` was never run.
+# The YAML was syntax-checked only. First live run is on the laptop.
+
+services:
+  db:
+    # TimescaleDB image: normal PostgreSQL plus the time-series part.
+    # Same image and settings as build/database/docker-compose.yml.
+    image: timescale/timescaledb:latest-pg16
+    container_name: epidemic_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-epidemic_tracker}
+      POSTGRES_USER: ${POSTGRES_USER:-epidemic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in build/.env (copy build/.env.example and put a real password in it)}
+    ports:
+      # Your laptop's port 5432 -> the container's port 5432.
+      # If 5432 is already taken, change the first number, e.g.
+      # "5433:5432", and use 5433 in DATABASE_URL.
+      - "5432:5432"
+    volumes:
+      # Keeps the data when the container is stopped and started again.
+      - pgdata:/var/lib/postgresql/data
+      # First start only (empty volume): create the 5 tables and put
+      # the 4 real model scores into model_runs. These files are the
+      # Day 3 schema + seed files, mounted read-only, not copied.
+      # If the volume already has data, these scripts do NOT run again.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed_forecasts.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-epidemic} -d $${POSTGRES_DB:-epidemic_tracker}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    # FastAPI backend (Day 4). Built from build/Dockerfile.backend;
+    # the code itself is NOT copied into this file, it lives in
+    # build/backend/ and is untouched by this pass.
+    build:
+      context: ..
+      dockerfile: build/Dockerfile.backend
+    container_name: epidemic_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The backend talks to the database container by its service
+      # name `db`, not localhost (localhost inside a container means
+      # the container itself). Password and names come from the same
+      # variables as the db service above, so one .env changes both.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-epidemic}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in build/.env}@db:5432/${POSTGRES_DB:-epidemic_tracker}
+    ports:
+      - "8000:8000"
+    # No data mount: the backend no longer reads CSV files at
+    # runtime (Postgres only). The loader reads the CSV on the
+    # laptop, outside this container.
+    # uvicorn must listen on 0.0.0.0 inside the container, or the
+    # port mapping above cannot reach it.
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      # python:3.12-slim has no curl, so check with Python itself.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      # First /forecast also builds CmdStan (Prophet's maths engine),
+      # which takes a few minutes and needs internet. The healthcheck
+      # only tests that the server answers, not a forecast.
+
+  frontend:
+    # React dashboard (Day 5). Built from build/Dockerfile.frontend.
+    # Runs `npm run dev` (the Vite dev server), NOT a static build:
+    # the backend has no CORS, so the dashboard only reaches it
+    # through the Vite /api proxy (see build/frontend/vite.config.ts).
+    # `npm run build` + preview would also work, but dev is what the
+    # Day 5 README documents, and it hot-reloads while you work.
+    build:
+      context: ..
+      dockerfile: build/Dockerfile.frontend
+    container_name: epidemic_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Inside Docker the backend is the `backend` container, not
+      # localhost. The Vite proxy target reads this variable (see
+      # vite.config.ts); on a laptop without Docker it defaults to
+      # http://127.0.0.1:8000, so local dev is unchanged.
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+
+volumes:
+  pgdata:

@@ -1,0 +1,6 @@
+# Phase 1 test/dev dependencies (not the production backend requirements).
+# Create a venv first: python -m venv .venv-phase1 && .venv-phase1/bin/pip install -r db/requirements.txt
+psycopg2-binary
+pytest
+pandas
+pyarrow  # only needed to rebuild the LGD district mapping from the Parquet mirror
