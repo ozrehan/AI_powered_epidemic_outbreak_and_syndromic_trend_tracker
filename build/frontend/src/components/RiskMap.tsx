@@ -323,7 +323,7 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
                 source: 'districts',
                 paint: {
                   'fill-color': fillExpression(risksRef.current),
-                  'fill-opacity': 0.52,
+                  'fill-opacity': 0.62,
                 },
               },
               {
@@ -482,6 +482,17 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
         }
         map.on('error', (e) => {
           const msg = e.error?.message ?? 'Map failed to load'
+          // A basemap tile failing (offline / tile CDN hiccup) must
+          // never blank the district map: districts, colours and
+          // click still work on the plain background. Only fatal
+          // errors (worker, geojson) show the overlay.
+          if (
+            msg.includes('basemaps.cartocdn.com') ||
+            msg.includes('arcgisonline.com') ||
+            msg.includes('rastertiles')
+          ) {
+            return
+          }
           setGeoError(msg)
           onMapError(msg)
         })
