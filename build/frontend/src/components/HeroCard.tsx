@@ -43,8 +43,7 @@ export default function HeroCard({
         </div>
         {motif && (
           <div className="relative hidden shrink-0 sm:block" aria-hidden="true">
-            <VirusMotif size={96} />
-            <VirusMotif size={40} className="absolute -bottom-2 -left-4 opacity-80" />
+            <VirusMotif size={132} />
           </div>
         )}
       </div>

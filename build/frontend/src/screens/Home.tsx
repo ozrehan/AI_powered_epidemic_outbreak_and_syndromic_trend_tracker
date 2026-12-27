@@ -305,7 +305,7 @@ export default function Home({ user, goAlerts }: Props) {
                 variant="outline"
                 size="sm"
                 onClick={() => setHeroOpen(false)}
-                className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                className="glass-btn-primary border-white/40"
               >
                 Hide hero
               </Button>
@@ -316,7 +316,7 @@ export default function Home({ user, goAlerts }: Props) {
           </div>
         </section>
       ) : (
-        <div className="shrink-0 border-b border-line bg-surface px-3 py-1.5">
+        <div className="shrink-0 glass-bar border-b px-3 py-1.5">
           <Button variant="ghost" size="sm" onClick={() => setHeroOpen(true)} className="h-7 px-2 text-xs">
             Show 3D India hero ↑
           </Button>
@@ -331,7 +331,7 @@ export default function Home({ user, goAlerts }: Props) {
           below it) and fills the remaining height on desktop, and
           the hero above it is collapsed by default. */}
       <div className="relative flex flex-none flex-col lg:h-full lg:min-h-0 lg:flex-1">
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-line bg-surface px-3 py-2 sm:flex-wrap">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto glass-bar border-b px-3 py-2 sm:flex-wrap">
           <Label htmlFor="disease">Disease</Label>
           <Select value={disease} onValueChange={setDisease}>
             <SelectTrigger id="disease" className="w-44">
@@ -363,7 +363,7 @@ export default function Home({ user, goAlerts }: Props) {
         {/* Whole-India controls: jump to a state, zoom to the island
             UTs that are invisible at national zoom, re-fit the whole
             country, or expand the map to the full width. */}
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-line bg-surface px-3 py-2 sm:flex-wrap">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto glass-bar border-b px-3 py-2 sm:flex-wrap">
           <Label htmlFor="jump-state" className="shrink-0">Jump to state</Label>
           <Select
             value=""
@@ -440,7 +440,7 @@ export default function Home({ user, goAlerts }: Props) {
         </div>
 
         {/* Time slider + legend */}
-        <div className="border-t border-line bg-surface px-3 py-2">
+        <div className="glass-bar border-t px-3 py-2">
           <div className="flex flex-wrap items-center gap-3">
             <Label htmlFor="week-slider">Week</Label>
             <Slider
@@ -475,7 +475,7 @@ export default function Home({ user, goAlerts }: Props) {
 
       {/* Alert feed column — hidden while the map is expanded. */}
       {!mapExpanded && (
-      <div className="thin-scroll w-full shrink-0 overflow-y-auto border-t border-line bg-surface lg:h-full lg:w-[340px] lg:border-l lg:border-t-0">
+      <div className="thin-scroll w-full shrink-0 overflow-y-auto glass-bar border-t lg:h-full lg:w-[340px] lg:border-l lg:border-t-0">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold text-ink">Alerts</h2>
           <Button variant="ghost" size="sm" onClick={goAlerts} className="h-7 px-2 text-xs">

@@ -1,9 +1,9 @@
-// VirusMotif — an ORIGINAL spiked-sphere illustration drawn as inline
-// SVG for this project (no image copied from anywhere, no licence
-// needed). Orange spikes in the project's risk palette; the body is a
-// radial orange gradient. Used as the visual accent on hero cards.
-import { useId } from 'react'
-
+// VirusMotif — photorealistic coronavirus particle render
+// (public/coronavirus-particle.webp, transparent background,
+// supplied by Rehan 27 Dec 2026; resized from the 2.6 MB original
+// to a 512px WebP for the web). Used as the visual accent on hero
+// cards, the district panel and the sign-in dialog — same places
+// the old cartoon SVG motif appeared.
 export default function VirusMotif({
   size = 120,
   className = '',
@@ -11,44 +11,21 @@ export default function VirusMotif({
   size?: number
   className?: string
 }) {
-  const gradId = useId()
-  // 18 spikes, evenly spaced; deterministic, no randomness.
-  const spikes = Array.from({ length: 18 }, (_, i) => (i * 360) / 18)
-  const pt = (angleDeg: number, r: number): [number, number] => {
-    const rad = (angleDeg * Math.PI) / 180
-    return [60 + Math.cos(rad) * r, 60 + Math.sin(rad) * r]
-  }
   return (
-    <svg
+    <img
+      src="/coronavirus-particle.webp"
+      alt="Photorealistic coronavirus particle"
       width={size}
       height={size}
-      viewBox="0 0 120 120"
-      aria-hidden="true"
+      loading="lazy"
+      draggable={false}
       className={className}
-      role="presentation"
-    >
-      <defs>
-        <radialGradient id={gradId} cx="35%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#fdba74" />
-          <stop offset="55%" stopColor="#f97316" />
-          <stop offset="100%" stopColor="#c2410c" />
-        </radialGradient>
-      </defs>
-      {spikes.map((a) => {
-        const [x1, y1] = pt(a, 30)
-        const [x2, y2] = pt(a, 50)
-        return (
-          <g key={a}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
-            <circle cx={x2} cy={y2} r="4.5" fill="#f59e0b" />
-          </g>
-        )
-      })}
-      <circle cx="60" cy="60" r="34" fill={`url(#${gradId})`} />
-      <circle cx="48" cy="46" r="6" fill="#ffffff" opacity="0.25" />
-      <circle cx="72" cy="70" r="3.5" fill="#9a3412" opacity="0.45" />
-      <circle cx="52" cy="72" r="2.5" fill="#9a3412" opacity="0.4" />
-      <circle cx="74" cy="48" r="2.5" fill="#9a3412" opacity="0.35" />
-    </svg>
+      style={{
+        width: size,
+        height: size,
+        objectFit: 'contain',
+        filter: 'drop-shadow(0 10px 24px rgba(220, 38, 38, 0.35))',
+      }}
+    />
   )
 }

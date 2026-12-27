@@ -85,7 +85,7 @@ export default function App() {
       {/* Header wraps cleanly at 360px: title row, then nav (one row,
           all five items visible — "About" is the short label below sm),
           then actions. */}
-      <header className="border-b border-line bg-surface px-3 py-2">
+      <header className="glass-nav sticky top-0 z-40 border-b px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-1 min-w-0 flex-1">
             <h1 className="truncate text-sm font-bold text-ink sm:text-base">
