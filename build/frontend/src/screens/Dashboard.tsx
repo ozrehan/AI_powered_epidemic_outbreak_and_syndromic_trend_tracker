@@ -142,13 +142,18 @@ export default function Dashboard({
 
       {/* Hero + Together card */}
       <div className="grid items-stretch gap-5 lg:grid-cols-3">
-        <section className="lg:col-span-2">
+        <section className="relative lg:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black">
             India Epidemic Monitor
           </p>
           <h1 className="mt-2 text-4xl font-bold leading-[1.08] text-slate-900 sm:text-[42px]">
             Track. Analyze. <span className="text-black">Stay Ahead.</span>
           </h1>
+          <img
+            src="/vaccine-vial.webp"
+            alt="Gloved hand holding a vaccine vial"
+            className="pointer-events-none absolute -top-2 right-0 hidden w-44 drop-shadow-xl xl:block"
+          />
           <p className="mt-3 max-w-xl text-base text-slate-500">
             Monitoring of epidemics and health trends across India — IDSP district data
             2009–2022, latest week {weekLabel}.
