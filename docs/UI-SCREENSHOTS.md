@@ -324,3 +324,16 @@ compares it with the country bbox lon 68.18–97.41, lat 6.75–37.09.
 - On a 360 px phone the map is 62vh tall and the alerts sit below
   the fold (scroll down to them); the week slider and legend are
   below the map, not overlaid on it.
+
+## Render feature test, 27 Dec 2026 (shots 106–120)
+
+Live Render test, Firefox in the sandbox (Chromium cannot use the
+sandbox egress proxy). Full table: docs/RENDER-FEATURE-TEST.md.
+106 home desktop, 107 after "Show whole India", 108 district-click
+attempt (no map canvas — no WebGL2 in headless Firefox), 109 outbreaks
+(still loading at 5 s), 110 syndromes (still loading at 5 s),
+111 alerts desktop, 112 report, 113 admin, 114 about, 115 sign-in
+dialog, 116 home phone 360 px, 117 alerts phone, 118 home WebGL
+retry, 119 outbreaks after 20 s (44 signals — PASS), 120 syndromes
+after 20 s (Febrile rising — PASS). 121 was a duplicate of 112 and
+was removed. PDF: workspace/your_files/iomp-render-feature-test.pdf.

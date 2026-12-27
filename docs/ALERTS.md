@@ -194,8 +194,21 @@ shown from it shows that source and date.
 
 ## SMS
 
-- Providers: **MSG91 first**, Twilio optional, one interface
-  `send_sms(to, template_id, sender_id, body)`.
+- Providers: **MSG91 first**, Twilio optional, mock for tests —
+  one interface `send_sms(to, template_id, sender_id, body)`,
+  `get_provider()` accepts `mock` / `msg91` / `twilio` and raises
+  for an unknown name instead of silently falling back.
+- **Twilio and DLT:** Twilio does NOT bypass TRAI DLT for Indian
+  numbers — a DLT-registered sender ID and approved template are
+  still needed, and the body must match the template exactly.
+  Trial accounts can text only the max 5 verified numbers
+  (error 21608, surfaced in plain language in the delivery
+  record). Twilio construction fails fast without all three
+  credentials, with test credentials, with a SID that does not
+  start with `AC`, or with a bad from-number. Test mode needs
+  SID + token + from-number all present to switch off.
+  See `build/backend/SMS-SETUP.md` and
+  `build/backend/tests/test_twilio.py` (24 tests).
 - Credentials ONLY from env vars: `MSG91_AUTH_KEY`,
   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
   `TWILIO_FROM_NUMBER`, `SMS_SENDER_ID`, `SMS_TEMPLATE_IDS`.

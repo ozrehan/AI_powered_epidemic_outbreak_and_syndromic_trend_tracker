@@ -316,6 +316,12 @@ class TwilioSmsProvider:
         except ImportError:
             return self._send_via_http(to, body)
         except Exception as exc:  # Twilio API error (bad number, trial limit, ...)
+            err = str(exc)
+            if "21608" in err:
+                err += (" — Twilio error 21608: the recipient number is not "
+                        "verified. On a trial account only the max 5 verified "
+                        "numbers can receive SMS. Verify the number in the "
+                        "Twilio Console and try again.")
             return {
                 "id": None,
                 "to": to,
@@ -326,7 +332,7 @@ class TwilioSmsProvider:
                 "mock_id": None,
                 "sent_at": _utc_now_iso(),
                 "via": "twilio-lib",
-                "error": str(exc),
+                "error": err,
                 "note": "Twilio rejected the message — see error. "
                         "On a trial account this is usually an "
                         "unverified recipient (error 21608).",
@@ -368,6 +374,10 @@ class TwilioSmsProvider:
             }
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode(errors="replace")
+            err = f"HTTP {exc.code}: {detail[:300]}"
+            if "21608" in err:
+                err += (" — Twilio error 21608: the recipient number is not "
+                        "verified (trial account: only verified numbers).")
             return {
                 "id": None,
                 "to": to,
@@ -378,8 +388,24 @@ class TwilioSmsProvider:
                 "mock_id": None,
                 "sent_at": _utc_now_iso(),
                 "via": "twilio-http",
-                "error": f"HTTP {exc.code}: {detail[:300]}",
+                "error": err,
                 "note": "Twilio rejected the message — see error.",
+            }
+        except Exception as exc:
+            # Network failure (no route, DNS, timeout): a failed
+            # record, never a raise.
+            return {
+                "id": None,
+                "to": to,
+                "body": body,
+                "status": "failed",
+                "provider": "twilio",
+                "message_id": None,
+                "mock_id": None,
+                "sent_at": _utc_now_iso(),
+                "via": "twilio-http",
+                "error": f"Network error calling Twilio: {exc}",
+                "note": "Twilio could not be reached — see error.",
             }
 
 

@@ -75,9 +75,6 @@ def load_reports(path: str | Path) -> pd.DataFrame:
     Rows with cases <= 0 are dropped: they are not a reported outbreak.
     """
     df = pd.read_csv(path)
-    # NOTE: the file already has `year`/`week` (ISO) columns; parse the
-    # `date` column itself so there is no duplicate `week` column.
-    df = pd.read_csv(path)
     df = df.drop(columns=["year", "week"])  # ISO year/week ints, not needed
     df["week"] = pd.to_datetime(df["date"]).dt.normalize()
     df = df.drop(columns=["date"])
@@ -418,6 +415,98 @@ def baseline_scores(features: pd.DataFrame) -> dict[str, np.ndarray]:
         BASELINE_LAST_WEEK: features["lag_report_1w"].to_numpy(dtype=float),
         BASELINE_SEASON_RATE: features["season_rate"].to_numpy(dtype=float),
     }
+
+
+# ---------------------------------------------------------------------------
+# Precomputed forecast — the Render free-tier fix (27 Dec 2026)
+# ---------------------------------------------------------------------------
+# Measured 27 Dec 2026 (sandbox, same data): the full training path in
+# predict_next_2_weeks() peaks at 1,031 MB RSS — build_features alone
+# builds a 1,262,588-row frame (687 MB) and the 300-iteration HGB fit
+# takes it to 1,031 MB in 85 s. Render's free tier allows 512 MB, so
+# every /api/v2/risk-map and /forecast2 call was OOM-killed (502) and
+# the frontend showed the map grey. The training itself is NOT the
+# problem — it is a one-off, deterministic computation on static data
+# (newest case data 2022-06-13). So it is done OFFLINE, once, by
+# scripts/precompute_forecast.py, and the exact probabilities +
+# reasons are shipped as a small JSON file. The backend serves that
+# file in milliseconds and NEVER trains on a request. If the data
+# ever changes (a newer as_of date), the backend serves the
+# precomputed map labelled stale instead of crashing — see main.py
+# _ensure_forecast_cache — and a maintainer re-runs the script and
+# commits the new JSON. The probabilities in the file are the exact
+# output of predict_next_2_weeks() (model hgb_outbreak_prob_v1);
+# nothing in them is a rule, an estimate, or a re-trained light
+# model. (A light re-training was measured too — every-4th-week
+# origins, 150 iterations: 397 MB peak — but its probabilities
+# differ sharply from the full model, max 0.33 vs 0.19, so it is NOT
+# shipped as the product forecast.)
+# ---------------------------------------------------------------------------
+
+import json as _json
+
+PRECOMPUTED_PATH = Path(__file__).resolve().parent / "data" / "forecast_hgb_v1.json"
+
+_FORECAST_COLUMNS = [
+    "pair", "state_ut", "district", "disease", "probability", "reasons",
+    "forecast_date", "horizon_weeks", "as_of_date", "source",
+]
+
+
+def save_precomputed_forecast(forecasts: pd.DataFrame, path: str | Path,
+                              data_md5: str) -> dict:
+    """Write the exact output of predict_next_2_weeks() as JSON.
+
+    Returns the metadata dict stored alongside the rows.
+    """
+    rows = []
+    for r in forecasts.itertuples():
+        rows.append({
+            "pair": str(r.pair), "state_ut": str(r.state_ut),
+            "district": str(r.district), "disease": str(r.disease),
+            "probability": round(float(r.probability), 4),
+            "reasons": [str(x) for x in r.reasons],
+            "forecast_date": str(r.forecast_date)[:10],
+            "horizon_weeks": int(r.horizon_weeks),
+            "as_of_date": str(r.as_of_date)[:10],
+            "source": str(r.source),
+        })
+    meta = {
+        "model": MODEL_NAME,
+        "as_of_date": str(forecasts["as_of_date"].iloc[0])[:10],
+        "data_md5": data_md5,
+        "n_pairs": len(rows),
+        "n_reported_rows": None,  # filled in by the caller when known
+        "generated_by": "scripts/precompute_forecast.py (full v1 training)",
+        "note": ("Exact output of forecast2.predict_next_2_weeks(). "
+                 "Pooled backtest PR-AUC 0.048, precision@20 0.087 — "
+                 "low skill: investigate, do not treat as confirmed. "
+                 "See docs/FORECAST-RESULTS.md."),
+    }
+    payload = {"meta": meta, "forecasts": rows}
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_json.dumps(payload), encoding="utf-8")
+    return meta
+
+
+def load_precomputed_forecast(path: str | Path | None = None):
+    """Load the precomputed forecast file.
+
+    Returns ``(forecasts_df, meta)`` with the same columns
+    predict_next_2_weeks() returns, or ``(None, None)`` when the
+    file is missing or unreadable. Never raises, never trains.
+    """
+    try:
+        p = Path(path) if path is not None else PRECOMPUTED_PATH
+        payload = _json.loads(p.read_text(encoding="utf-8"))
+        rows = payload["forecasts"]
+        df = pd.DataFrame(rows, columns=_FORECAST_COLUMNS)
+        df["probability"] = df["probability"].astype(float)
+        df["horizon_weeks"] = df["horizon_weeks"].astype(int)
+        return df, dict(payload["meta"])
+    except Exception:  # noqa: BLE001 - a missing/bad file is "not available"
+        return None, None
 
 
 # ---------------------------------------------------------------------------

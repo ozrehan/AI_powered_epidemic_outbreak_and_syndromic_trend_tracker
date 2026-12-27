@@ -9,7 +9,7 @@ Credentials ONLY from environment variables, never in code:
     MSG91_TEMPLATE_ID_WARNING, MSG91_TEMPLATE_ID_URGENT
     (the real DLT-approved template ids — see template_id_for()),
     TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER,
-    SMS_PROVIDER (msg91 | twilio), SMS_TEST_MODE (true/1 = test,
+    SMS_PROVIDER (mock | msg91 | twilio), SMS_TEST_MODE (true/1 = test,
     false/0 = live), SMS_DAILY_CAP_RS, SMS_MAX_PER_RECIPIENT_PER_DAY,
     SMS_PAUSED.
 
@@ -19,6 +19,14 @@ are registered in ``REGISTERED_TEMPLATES`` (template_id ->
 exact text, with {placeholders}). :func:`validate_template_body`
 refuses to send when the body does not match — in test mode the
 refusal is logged to the outbox; in live mode it is never sent.
+
+Twilio and DLT: Twilio does NOT bypass TRAI DLT for Indian
+numbers. A Twilio SMS to India still needs a DLT-registered
+sender ID and an approved template, and the body must match
+that template exactly (validated here before sending). Until
+DLT approval exists, Twilio stays in test mode. Trial accounts
+can only text the max 5 verified numbers (error 21608 for any
+other number). See build/backend/SMS-SETUP.md.
 
 TEST MODE (default ON): SMS_TEST_MODE=true (or "1") unless
 explicitly set to "false"/"0" AND credentials are present. In
@@ -106,8 +114,18 @@ def is_test_mode():
     if provider == "msg91":
         return not os.environ.get("MSG91_AUTH_KEY")
     if provider == "twilio":
+        # All three Twilio values are needed for a live send: the
+        # from-number is easy to forget, and without it the API
+        # call fails after the alert was already raised.
         return not (os.environ.get("TWILIO_ACCOUNT_SID")
-                    and os.environ.get("TWILIO_AUTH_TOKEN"))
+                    and os.environ.get("TWILIO_AUTH_TOKEN")
+                    and os.environ.get("TWILIO_FROM_NUMBER"))
+    if provider == "mock":
+        # Mock never sends anything, live or not — it is the
+        # test/demo provider. send_sms still test-logs in test
+        # mode; in live mode a mock record says provider "mock"
+        # so the dashboard can label it honestly.
+        return True
     return True
 
 
@@ -303,6 +321,23 @@ class JsonFileOutbox(InMemoryOutbox):
 # Providers — one interface: send(to, template_id, sender_id, body)
 # ---------------------------------------------------------------------------
 
+class MockProvider:
+    """Mock (test/demo) provider. Same interface as MSG91/Twilio,
+    never touches a network: records a "sent" delivery with a
+    mock id. The outbox record always says provider "mock", so
+    the dashboard must label it "SMS (test mode — not really
+    sent)". Use SMS_PROVIDER=mock for demos and Review.
+    """
+
+    name = "mock"
+
+    def send(self, to, template_id, sender_id, body):
+        to = _validate_to(to)
+        return {"status": "sent", "provider": "mock",
+                "provider_msg_id": f"mock-{uuid.uuid4().hex[:12]}",
+                "note": "Mock delivery — recorded only, no real SMS sent."}
+
+
 class Msg91Provider:
     """MSG91 (first choice). Credentials from env only.
 
@@ -352,6 +387,24 @@ class TwilioProvider:
 
     Uses the twilio library when installed, else stdlib urllib
     against the Twilio Messages API (same credentials).
+
+    Validation at construction (fail fast, before any alert is
+    raised): all three credentials must be present, the account
+    SID must look like a real Twilio SID (starts with ``AC`` —
+    a token pasted into the SID field is caught here, not at
+    send time), test credentials (``ACtest`` / ``SKtest``) are
+    refused, and the from-number must be E.164. Trial accounts:
+    the recipient must be one of the max 5 verified numbers —
+    an unverified recipient fails with Twilio error 21608, which
+    is surfaced in the delivery record's note (see
+    ``_explain_twilio_error``), never swallowed.
+
+    DLT note: Twilio does NOT bypass TRAI DLT for Indian
+    numbers. A Twilio SMS to India still needs a DLT-registered
+    sender ID and an approved template, and the body must match
+    that template exactly (validated by the caller against
+    REGISTERED_TEMPLATES). Until DLT approval exists, Twilio
+    stays in test mode. See build/backend/SMS-SETUP.md.
     """
 
     name = "twilio"
@@ -367,6 +420,33 @@ class TwilioProvider:
         if missing:
             raise RuntimeError("Twilio not configured: missing " + ", ".join(missing)
                                + ". Set them in the environment. No SMS sent.")
+        if self.account_sid.startswith(("ACtest", "SKtest")):
+            raise RuntimeError("Test credentials cannot send real SMS.")
+        if not self.account_sid.startswith("AC"):
+            raise RuntimeError(
+                "TWILIO_ACCOUNT_SID does not look like a Twilio account SID "
+                "(it starts with 'AC'). Check the value in the Twilio Console — "
+                "the auth token may have been pasted into the SID field. No SMS sent.")
+        _validate_to(self.from_number)
+
+    @staticmethod
+    def _explain_twilio_error(error_text):
+        """Plain-language note for a Twilio failure.
+
+        The two errors an operator will actually hit: 21608
+        (trial account, recipient not verified) and 21211
+        (bad number). Anything else is returned as-is.
+        """
+        text = str(error_text or "")
+        if "21608" in text:
+            return (text + " — Twilio error 21608: the recipient number is "
+                    "not verified. On a trial account only the max 5 verified "
+                    "numbers can receive SMS. Verify the number in the Twilio "
+                    "Console (Twilio texts it a code) and try again.")
+        if "21211" in text:
+            return (text + " — Twilio error 21211: the 'To' number is not a "
+                    "valid phone number. Check it is E.164, +91 + 10 digits.")
+        return text
 
     def send(self, to, template_id, sender_id, body):
         # Twilio has no DLT template concept; template_id/sender_id
@@ -382,7 +462,8 @@ class TwilioProvider:
         except ImportError:
             return self._send_via_http(to, body)
         except Exception as exc:
-            return {"status": "failed", "provider": "twilio", "error": str(exc)}
+            return {"status": "failed", "provider": "twilio",
+                    "error": self._explain_twilio_error(str(exc))}
 
     def _send_via_http(self, to, body):
         import base64
@@ -398,18 +479,33 @@ class TwilioProvider:
             return {"status": "sent", "provider": "twilio",
                     "provider_msg_id": payload.get("sid"), "via": "twilio-http"}
         except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")
             return {"status": "failed", "provider": "twilio",
-                    "error": f"HTTP {exc.code}: {exc.read().decode(errors='replace')[:300]}"}
+                    "error": self._explain_twilio_error(
+                        f"HTTP {exc.code}: {detail[:300]}")}
+        except Exception as exc:
+            # Network failure (no route, DNS, timeout): a failed
+            # record, never a raise — send_sms retries it, then
+            # falls back to email.
+            return {"status": "failed", "provider": "twilio",
+                    "error": f"Network error calling Twilio: {exc}"}
 
 
 def get_provider(name=None):
-    """Build the provider named by SMS_PROVIDER (default msg91)."""
+    """Build the provider named by SMS_PROVIDER (default msg91).
+
+    mock | msg91 | twilio. Unknown names raise ValueError —
+    silently falling back to another provider while the operator
+    thinks one is live would hide a failure.
+    """
     name = (name or os.environ.get("SMS_PROVIDER", "msg91")).strip().lower()
+    if name == "mock":
+        return MockProvider()
     if name == "msg91":
         return Msg91Provider()
     if name == "twilio":
         return TwilioProvider()
-    raise ValueError(f"Unknown SMS_PROVIDER {name!r}: use 'msg91' or 'twilio'.")
+    raise ValueError(f"Unknown SMS_PROVIDER {name!r}: use 'mock', 'msg91' or 'twilio'.")
 
 
 # ---------------------------------------------------------------------------
@@ -545,8 +641,17 @@ def send_sms(to, template_id, sender_id, body, params=None, alert_id=None,
         if attempt < DEFAULT_MAX_ATTEMPTS:
             sleep(RETRY_BACKOFF_SECONDS[attempt - 1])
     # All attempts failed -> email fallback, if one was supplied.
+    fail_note = f"SMS failed after {DEFAULT_MAX_ATTEMPTS} attempts: {last_error}."
+    if "21608" in last_error:
+        # Trial-account error, whichever provider returned it: the
+        # operator needs to know the recipient must be verified,
+        # not just that the send failed.
+        fail_note += (" Twilio error 21608: the recipient number is not "
+                      "verified. On a trial account only the max 5 verified "
+                      "numbers can receive SMS — verify the number in the "
+                      "Twilio Console and try again.")
     rec = outbox.add({**base, "status": "failed", "attempts": DEFAULT_MAX_ATTEMPTS,
-                      "note": f"SMS failed after {DEFAULT_MAX_ATTEMPTS} attempts: {last_error}. Email fallback attempted."})
+                      "note": fail_note + " Email fallback attempted."})
     if email_fallback is not None:
         try:
             email_fallback(alert_id=alert_id, body=body, is_test=is_test)

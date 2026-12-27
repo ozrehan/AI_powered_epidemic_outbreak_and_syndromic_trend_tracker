@@ -18,10 +18,9 @@ Costs to know before you start: the free Postgres expires after
 90 days — after that you need the paid Starter database (check
 render.com/pricing on the day; it was about $6/month). The free web
 service sleeps when nobody uses it, so the first request after a
-while takes ~50 seconds to wake up. The forecast model trains on
-557k rows on the first risk-map call; if the free 512 MB service
-runs out of memory on that call, upgrade the backend to the Starter
-plan (1 GB RAM) — that is the first thing to try, not a code fix.
+while takes ~50 seconds to wake up. The forecast is precomputed
+offline (see below) — the backend never trains on Render, so the
+risk map works on the free 512 MB service.
 
 What the slim Render image leaves out, honestly: Prophet, XGBoost,
 SHAP and Twilio are NOT installed on Render (see
@@ -32,6 +31,25 @@ legacy `GET /forecast` (Prophet) answers 503 "Prophet is not
 installed"; the XGBoost second opinion is unavailable; SMS stays in
 mock/test mode. If you need Prophet on Render, use
 `build/Dockerfile.backend` instead and a paid plan.
+
+## The forecast is precomputed, never trained on Render
+
+27 Dec 2026 fix: the full v1 training peaks at 1,031 MB RSS
+(1,262,588-row feature frame, 687 MB, plus a 300-iteration HGB
+fit), over twice the free tier's 512 MB — every risk-map call was
+OOM-killed (502) and the map stayed grey. So the training is done
+offline, once, by `python3 scripts/precompute_forecast.py`, and
+the exact probabilities + reasons ship in the repo as
+`build/backend/data/forecast_hgb_v1.json` (1,796 pairs, as of
+2022-06-13, top forecast Morena ADD 0.1923). The backend serves
+that file in milliseconds and never trains on a request. If the
+case data ever changes (newer as_of, e.g. after an IHIP export),
+re-run the script, commit the new JSON, and redeploy; until then
+the backend serves the old file labelled stale instead of
+crashing. A lighter re-training was measured (every-4th-week
+origins, 150 iterations: 397 MB) but its probabilities differ
+sharply from the full model (max 0.33 vs 0.19), so it is NOT used.
+Full numbers: `docs/RISK-MAP-OOM-FIX.md`.
 
 ## Step 1 — Push the repo to GitHub (5 minutes)
 
@@ -154,8 +172,10 @@ the last 20 lines of the deploy log. The most likely failures:
   run (step 3).
 - Frontend shows "No data" everywhere -> `VITE_API_URL` not set
   or not redeployed (step 4.1), or `CORS_ORIGINS` wrong (4.2).
-- First map load takes minutes -> the model is training on the
-  free service; wait, then reload. It is cached after that.
+- Risk map grey with "Risk colours not available" -> the
+  precomputed forecast file is missing from the deployed image;
+  check `build/backend/data/forecast_hgb_v1.json` is in the repo
+  and the deploy log shows it copied.
 
 ## Not verified (do not claim otherwise)
 

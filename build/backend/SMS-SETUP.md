@@ -17,6 +17,50 @@ integrator wires one call into `POST /alerts/check` (see "Wiring it in").
 No other credentials are needed. There is no password in this project
 for SMS — the Auth Token is the only secret, and it lives only in `.env`.
 
+## Twilio and TRAI DLT for India — read this first
+
+**Twilio does NOT bypass TRAI DLT.** A Twilio SMS to an Indian
+number still needs a DLT-registered sender ID and a DLT-approved
+template, and the body must match that template exactly. The code
+enforces this: `sms_provider.py` validates every message against
+`REGISTERED_TEMPLATES` before sending, and refuses a mismatch
+(logged, nothing sent). Until DLT approval exists, keep
+`SMS_TEST_MODE=true` — Twilio stays in test mode and nothing is
+sent, whatever `SMS_PROVIDER` says.
+
+Trial accounts have two more limits that will bite first:
+- **Verified recipients only, maximum 5 numbers.** Every officer
+  who should get a trial SMS must be verified first in the Twilio
+  Console (Twilio texts them a code). Any other number fails with
+  **Twilio error 21608**, which the delivery record now explains
+  in plain language ("the recipient number is not verified …
+  verify the number in the Twilio Console").
+- **30 days, 100 free SMS.** After that the trial expires.
+
+So the order is: (1) create the Twilio account, (2) verify your
+own number in the Console, (3) send ONE test SMS to your own
+number only (steps below), (4) get DLT sender + template approval
+for India, (5) only then set `SMS_TEST_MODE=false`. MSG91 remains
+the first choice for India — it is built for DLT from the start;
+Twilio is the optional fallback, not a shortcut around DLT.
+
+## Choosing a provider
+
+| `SMS_PROVIDER` | What happens | When to use it |
+|---|---|---|
+| `mock` (default in `sms.py`) | Records to `sms_outbox.json`, sends nothing | Demos, Review, any test |
+| `msg91` (default in `sms_provider.py`) | Sends via MSG91, DLT sender + template ids | Live alerts in India, after DLT approval |
+| `twilio` | Sends via Twilio, env credentials only | Optional fallback, after the trial + DLT steps above |
+
+`get_provider()` in both `sms.py` and `sms_provider.py` accepts
+`mock` / `msg91` / `twilio` (sms_provider) and `mock` / `twilio`
+(sms.py). An unknown name raises `ValueError` instead of silently
+falling back to another provider. Test mode is ON unless
+`SMS_TEST_MODE` is explicitly `false`/`0` **and** the chosen
+provider's credentials are all present — for Twilio that means
+SID **and** token **and** from-number; a missing from-number
+alone puts it back in test mode.
+
 ## Where the credentials go
 
 1. In `build/backend/`, copy the template: `cp .env.example .env`
@@ -159,9 +203,56 @@ cat sms_outbox.json      # the recorded outbox
 
 Expected: provider `mock`, two records with `status: "sent"`,
 `mock_id` values like `mock-...`, and the alert SMS starting
-`TEST ALERT:`. Nothing leaves the machine. To test Twilio for real,
-set `SMS_PROVIDER=twilio` with real credentials and send one SMS
-to your own verified number only — never to an unconsented number.
+`TEST ALERT:`. Nothing leaves the machine.
+
+The same check through the Stage 4 provider (MSG91/Twilio
+interface, test mode) is covered by the tests — no network call:
+
+```
+cd build/backend
+python -m pytest tests/test_twilio.py -v
+```
+
+That suite includes the Pune TEST flow: a 60-case Urgent alert
+for Pune, Dengue, week of 2026-12-14, sent through the Twilio
+adapter with `SMS_TEST_MODE=true` — logged as `test-logged`
+with the body starting `TEST ALERT URGENT:`, and the test fails
+loudly if any code path touches the network.
+
+## The ONE real Twilio test — only with her go-ahead, to her own number only
+
+Do NOT run this until Vaishnavi says go and gives her own
+verified number. One message, to that number only, never to an
+unconsented number.
+
+1. In the Twilio Console, verify her number first (Console >
+   Phone Numbers > Verified Caller IDs — Twilio texts it a code).
+   An unverified number fails with error 21608.
+2. On her laptop, in `build/backend/.env` (never committed), set:
+   ```
+   SMS_PROVIDER=twilio
+   SMS_TEST_MODE=false
+   TWILIO_ACCOUNT_SID=AC...   (from the Console, starts with AC)
+   TWILIO_AUTH_TOKEN=...      (from the Console, treat like a password)
+   TWILIO_FROM_NUMBER=+1...   (her Twilio number, E.164)
+   ALERT_SMS_RECIPIENTS=+91...  (her own verified number only, E.164)
+   ```
+3. From `build/backend`, with the project venv active:
+   ```
+   python -c "from sms_provider import TwilioProvider, InMemoryOutbox, send_alert_sms; from datetime import date; alert={'id':1,'district_id':422,'district_name':'Pune','state_ut':'Maharashtra','disease':'Dengue','period_start':date(2026,12,14),'period_end':date(2026,12,20),'level':'Urgent','plain_reason':'60 cases today vs 10.0 average.','counts_json':{'cases_today':60,'baseline_4w_avg':10.0,'threshold':50},'data_dates':'2026-12-14..2026-12-20','source':'clinic','is_test':True}; print(send_alert_sms(alert,[{'phone':'+91...','email':'officer@example.in','consent':True,'opted_out':False,'verified':True}],'ALERT_URGENT',outbox=InMemoryOutbox()))"
+   ```
+   Replace `+91...` with her own verified number. Expect one
+   outbox record with status `sent` and a `provider_msg_id`
+   starting `SM`, and one SMS arriving on her phone starting
+   `TEST ALERT URGENT:`.
+4. If it fails: read the record's `note`. Error 21608 means the
+   number is not verified — verify it in the Console and retry.
+   Error 21211 means the number is not valid E.164. After 3
+   failed attempts the message falls back to email (see
+   `docs/ALERTS.md`).
+5. Immediately set `SMS_TEST_MODE=true` again in `.env` until
+   DLT approval exists and live sending is approved. A trial
+   SMS is a test of the plumbing, not approval to send live alerts.
 
 ## Still missing for real deployment
 

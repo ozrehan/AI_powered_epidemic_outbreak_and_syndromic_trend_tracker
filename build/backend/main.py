@@ -1050,31 +1050,89 @@ if _V2_AVAILABLE:
                       + "|" + df["disease"])
         return df
 
+    def _db_forecast_as_of():
+        """Cheap freshness check: latest report date + row count.
+
+        One aggregate query over disease_reports (8,984 rows) — no
+        full load, no pandas, no training. Used to decide whether
+        the in-memory cache is still fresh.
+        """
+        conn = db.ensure_connected()
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT MAX(report_date), COUNT(*) FROM disease_reports "
+                "WHERE is_test = FALSE AND cases > 0")
+            mx, n = cur.fetchone()
+        return (str(mx)[:10] if mx else None), int(n or 0)
+
     def _ensure_forecast_cache():
-        """Train (or reuse) the Stage 2 forecast, cached by as_of
-        date. Returns the as_of key, or None when there are no
-        reports to train on (empty database). Both /forecast2 and
-        /api/v2/risk-map use it, so the map works on a fresh server
-        start — the frontend never calls /forecast2 itself, and
-        without this the map stayed grey until something else
-        warmed the cache (found by the native live run, 25 Dec 2026).
-        The first call trains the model and takes a while (tens of
-        seconds); the frontend shows "Loading risk data…" meanwhile.
+        """Serve the Stage 2 forecast, cached by as_of date.
+
+        Render free-tier fix (27 Dec 2026): this function used to
+        TRAIN the HGB model on every cold call — measured peak
+        1,031 MB RSS (1,262,588-row feature frame, 687 MB, plus a
+        300-iteration fit), over twice Render's 512 MB limit, so
+        every /api/v2/risk-map and /forecast2 call was OOM-killed
+        (502) and the map stayed grey. Training is a one-off,
+        deterministic computation on static data, so it now happens
+        OFFLINE (scripts/precompute_forecast.py) and the exact
+        probabilities + reasons ship as
+        build/backend/data/forecast_hgb_v1.json. This function loads
+        that file (1 MB, milliseconds) and NEVER trains on a
+        request. If the database has newer data than the file, the
+        file is still served but labelled stale in the response
+        note — a stale map is honest, a crashed backend is not.
+        If no precomputed file exists at all, returns None and the
+        endpoints answer "not_computed" instead of crashing.
+        Returns the as_of key, or None when there are no reports.
         """
         # The whole body runs under the lock: the DB read uses the
         # shared psycopg2 connection, which must not be used from
-        # two threads at once, and the training must not run twice.
+        # two threads at once.
         with _forecast_lock:
-            reports = _forecast_reports_from_db()
-            if reports.empty:
+            as_of, n_rows = _db_forecast_as_of()
+            if as_of is None:
                 return None
-            as_of = reports["week"].max()
-            key = str(as_of.date())
-            if _forecast_cache.get("as_of") != key:
-                forecasts = _forecast2.predict_next_2_weeks(reports)
-                _forecast_cache.clear()
-                _forecast_cache.update({"as_of": key, "forecasts": forecasts})
-        return key
+            cached = _forecast_cache.get("as_of")
+            if cached == as_of and "forecasts" in _forecast_cache:
+                return as_of
+            forecasts, meta = _forecast2.load_precomputed_forecast()
+            if forecasts is None:
+                return None
+            stale = (meta.get("as_of_date") != as_of
+                     or meta.get("n_reported_rows") not in (None, n_rows))
+            _forecast_cache.clear()
+            _forecast_cache.update({
+                "as_of": as_of,
+                "forecasts": forecasts,
+                "computation": "precomputed",
+                "precomputed_as_of": meta.get("as_of_date"),
+                "stale": bool(stale),
+            })
+        return as_of
+
+    def _forecast_note():
+        """Honest note for /forecast2 and /api/v2/risk-map.
+
+        Says how the numbers were produced and whether they are
+        stale — the precomputed file's as_of when the database is
+        newer than it. Shape of the responses is unchanged.
+        """
+        if _forecast_cache.get("computation") != "precomputed":
+            return None
+        pre_as_of = _forecast_cache.get("precomputed_as_of")
+        if _forecast_cache.get("stale"):
+            return (f"Precomputed forecast, model hgb_outbreak_prob_v1, "
+                    f"as of {pre_as_of} — the database has newer data, "
+                    f"so these probabilities are stale; re-run "
+                    f"scripts/precompute_forecast.py and redeploy. "
+                    f"Pooled PR-AUC 0.048 — low skill: investigate, do "
+                    f"not treat as confirmed.")
+        return (f"Precomputed forecast, model hgb_outbreak_prob_v1, "
+                f"as of {pre_as_of} (exact output of the full v1 "
+                f"training; see docs/FORECAST-RESULTS.md). Pooled "
+                f"PR-AUC 0.048 — low skill: investigate, do not treat "
+                f"as confirmed.")
 
     @app.get("/forecast2")
     def forecast2_endpoint(state: str | None = Query(default=None),
@@ -1099,9 +1157,10 @@ if _V2_AVAILABLE:
                 "source": _forecast2.SOURCE_LABEL,
                 "model": _forecast2.MODEL_NAME,
                 "horizon_weeks": _forecast2.HORIZON_WEEKS,
-                "note": ("Probability of a REPORTED outbreak in the next "
-                         "2 weeks. Pooled PR-AUC 0.048, precision@20 0.087 — "
-                         "see docs/FORECAST-RESULTS.md."),
+                "note": (_forecast_note() or
+                         ("Probability of a REPORTED outbreak in the next "
+                          "2 weeks. Pooled PR-AUC 0.048, precision@20 0.087 — "
+                          "see docs/FORECAST-RESULTS.md.")),
                 "forecasts": [
                     {"district_id": _forecast2.district_id(r.state_ut, r.district),
                      "state_ut": r.state_ut, "district": r.district,
@@ -1136,6 +1195,16 @@ if _V2_AVAILABLE:
         if key is None:
             return {"as_of_date": None, "threshold": None, "checked": 0,
                     "alerts": [], "note": "No reports in the database yet."}
+        if _forecast_cache.get("stale"):
+            # Never raise real alerts from a stale precomputed
+            # forecast: the probabilities describe older data than
+            # the database holds. Retrain offline first.
+            return {"as_of_date": key, "threshold": None, "checked": 0,
+                    "alerts": [],
+                    "note": ("Forecast is a stale precomputed file "
+                             f"(as of {_forecast_cache.get('precomputed_as_of')}); "
+                             "re-run scripts/precompute_forecast.py and "
+                             "redeploy before raising forecast alerts.")}
         conn = db.ensure_connected()
         with conn.cursor() as cur:
             cur.execute("SELECT threshold FROM alert_rules WHERE trigger_type = 'forecast_risk'"
@@ -1244,9 +1313,9 @@ if _V2_AVAILABLE:
                 "generated_at": generated_at,
                 "disease": disease or "",
                 "source": _forecast2.SOURCE_LABEL, "districts": districts,
-                "note": ("Risk is for the latest week only "
-                         f"({as_of}); a week other than that is ignored.")
-                         if week and week != as_of else None}
+                "note": (("Risk is for the latest week only "
+                          f"({as_of}); a week other than that is ignored.")
+                         if week and week != as_of else _forecast_note())}
 
     @app.get("/api/v2/beds")
     def beds_v2(state: str | None = None, district: str | None = None,
