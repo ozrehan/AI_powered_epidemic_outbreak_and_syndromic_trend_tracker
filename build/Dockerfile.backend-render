@@ -21,12 +21,23 @@
 
 FROM python:3.12-slim
 
-WORKDIR /app/backend
+WORKDIR /app
 
 COPY build/backend/requirements-render.txt .
 RUN pip install --no-cache-dir -r requirements-render.txt
 
-COPY build/backend/ .
+COPY build/backend/ ./build/backend/
+COPY db/ ./db/
+COPY scripts/clean_epiclim.py scripts/render_start.py ./scripts/
+RUN mkdir -p data
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["python", "scripts/render_start.py"]
+
+# --- Self-seeding layout (27 Dec 2026) -------------------------------
+# The image above only carried build/backend, so db/load.py (used by
+# POST /ingest via ../../db/load.py) and the seed scripts were
+# missing on Render, and a fresh database stayed empty until someone
+# loaded data by hand in a Shell. Ship the repo layout the code
+# expects and start through scripts/render_start.py, which migrates
+# + seeds-if-empty (Zenodo original -> clean -> load) before uvicorn.

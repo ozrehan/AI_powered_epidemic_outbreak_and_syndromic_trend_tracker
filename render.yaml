@@ -14,7 +14,7 @@ services:
     env: docker
     dockerfilePath: ./build/Dockerfile.backend-render
     dockerContext: .
-    dockerCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    dockerCommand: python scripts/render_start.py
     plan: free
     healthCheckPath: /
     envVars:
