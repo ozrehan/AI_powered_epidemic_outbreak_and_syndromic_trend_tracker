@@ -540,3 +540,7 @@ th { font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: #
 td, th { padding-top: .55rem; padding-bottom: .55rem; }
 tbody tr { border-bottom: 1px solid #f1f5f9; }
 tbody tr:hover { background: #f8fafc; }
+
+/* Page banners: total pure black, no grey gradient/waves. */
+.hero-card { background: #000 !important; }
+.hero-card > svg { display: none !important; }

@@ -316,11 +316,11 @@ export default function RiskMap({
         })
         stateBoundsRef.current = sb
 
-        map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
+        if (map.getSize().y > 100) map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
         window.setTimeout(() => {
           if (!cancelled) {
             map.invalidateSize()
-            if (!userMovedRef.current) map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
+            if (!userMovedRef.current) if (map.getSize().y > 100) map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(8, 8)), { animate: false })
           }
         }, 600)
         rebuildHighDots()
@@ -338,7 +338,7 @@ export default function RiskMap({
         ? new ResizeObserver(() => {
             map.invalidateSize()
             if (!userMovedRef.current && indiaBoundsRef.current) {
-              map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
+              if (map.getSize().y > 100) map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
             }
           })
         : null
@@ -361,7 +361,7 @@ export default function RiskMap({
       userMovedRef.current = false
       if (indiaBoundsRef.current) {
         map.invalidateSize()
-        map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
+        if (map.getSize().y > 100) map.setView(indiaBoundsRef.current.getCenter(), map.getBoundsZoom(indiaBoundsRef.current, false, L.point(8, 8)), { animate: false })
       }
     } else if (focusRequest.kind === 'state') {
       const b = stateBoundsRef.current.get(norm(focusRequest.name))

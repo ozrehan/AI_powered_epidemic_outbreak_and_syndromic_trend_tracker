@@ -430,7 +430,7 @@ export default function Home({ user, goAlerts }: Props) {
           </span>
         </div>
 
-        <div id="live-map" className="relative h-[62vh] lg:h-auto lg:flex-1">
+        <div id="live-map" className="relative h-[62vh] min-h-[520px] lg:h-[calc(100dvh-300px)]">
           <RiskMap
             risks={risks}
             riskAvailable={riskAvailable}
