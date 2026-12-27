@@ -327,26 +327,35 @@ export class BackendError extends Error {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  let res: Response
-  try {
-    res = await fetch(`${API_BASE}${path}`, { headers: authHeaders() })
-  } catch {
-    throw new BackendError(
-      0,
-      'Backend not running — start it first: cd build/backend, then "uvicorn main:app --reload".',
-    )
-  }
-  if (!res.ok) {
-    let detail = `Backend said ${res.status}`
-    try {
-      const body = await res.json()
-      if (typeof body?.detail === 'string') detail = body.detail
-    } catch {
-      // keep the plain status message
+  // Render free tier cold-starts: retry GETs with backoff so a
+  // sleeping backend wakes up instead of leaving grey districts.
+  let lastError: unknown = null
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, [2000, 5000, 10000, 15000][attempt - 1]))
     }
-    throw new BackendError(res.status, detail)
+    let res: Response
+    try {
+      res = await fetch(`${API_BASE}${path}`, { headers: authHeaders() })
+    } catch (e) {
+      lastError = e
+      continue
+    }
+    if (res.status >= 502 && attempt < 4) continue
+    if (!res.ok) {
+      let detail = `Backend said ${res.status}`
+      try {
+        const body = await res.json()
+        if (typeof body?.detail === 'string') detail = body.detail
+      } catch {
+        // keep the plain status message
+      }
+      throw new BackendError(res.status, detail)
+    }
+    return (await res.json()) as T
   }
-  return (await res.json()) as T
+  void lastError
+  throw new BackendError(0, 'Backend not reachable after retries — it may still be waking up.')
 }
 
 async function putJson<T>(path: string, body?: unknown): Promise<T> {
@@ -744,11 +753,23 @@ export function isNotAvailable(err: unknown): boolean {
   return err instanceof BackendError && (err.status === 404 || err.status === 405 || err.status === 0)
 }
 
+const riskMapCache = new Map<string, RiskMapResponse>()
+
 export const apiV2 = {
-  riskMap: (disease: string, week?: string) =>
-    getJson<RiskMapResponse>(
-      `/api/v2/risk-map${q({ disease, ...(week ? { week } : {}) })}`,
-    ),
+  riskMap: async (disease: string, week?: string) => {
+    const key = `${disease}|${week ?? ''}`
+    const cached = riskMapCache.get(key)
+    try {
+      const fresh = await getJson<RiskMapResponse>(
+        `/api/v2/risk-map${q({ disease, ...(week ? { week } : {}) })}`,
+      )
+      riskMapCache.set(key, fresh)
+      return fresh
+    } catch (e) {
+      if (cached) return cached
+      throw e
+    }
+  },
   alertsV2: async (state?: string, disease?: string) => {
     const list = await getJson<AlertOutRaw[]>(
       `/alerts/v2${q({ ...(state ? { state } : {}), ...(disease ? { disease } : {}) })}`,
