@@ -167,7 +167,7 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
       <SheetContent
         side="right"
         aria-label={`Details for ${district} district`}
-        className="flex w-full flex-col gap-0 overflow-hidden border-l-0 border-t p-0 inset-x-0 bottom-0 top-auto h-[70vh] sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:w-[380px] sm:max-w-[380px] sm:border-l sm:border-t-0"
+        className="district-panel flex w-full flex-col gap-0 overflow-hidden border-l-0 border-t p-0 inset-x-0 bottom-0 top-auto h-[70vh] sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:w-[380px] sm:max-w-[380px] sm:border-l sm:border-t-0"
       >
         {/* Black hero header: district, pill, short line, motif. */}
         <div className="hero-card relative flex items-start gap-3 overflow-hidden px-5 py-4">
