@@ -1,6 +1,8 @@
-// Map-first command screen: full India map coloured by district risk.
-// Basemap is intentionally blank (no external tiles): the map is the
-// district shapes themselves, so it works without a tile provider.
+// Map-first command screen: full India map coloured by district risk
+// over a real streets basemap (Google-Maps-like: roads, place labels,
+// water) — CARTO Voyager in light mode, CARTO Dark Matter in dark
+// mode, Esri World Imagery on the Satellite toggle. Free tiles with
+// attribution; actual Google tiles would need a Google Maps API key.
 // Grey always means NO DATA, never "safe". Every colour is paired
 // with a text label in the legend beside the map.
 //
@@ -47,6 +49,33 @@ import { RISK_META, type DistrictRisk, type RiskLevel } from '../api'
 
 const GEOJSON_URL = '/data/india_districts.geojson'
 const STATES_URL = '/data/india_states.geojson'
+
+// Free basemap tiles (attribution shown on the map). Streets look
+// like Google Maps (roads + labels); satellite is Esri imagery.
+const BASEMAPS = {
+  streetsLight: {
+    tiles: ['https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'],
+    attribution: '© OpenStreetMap contributors © CARTO',
+  },
+  streetsDark: {
+    tiles: ['https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}@2x.png'],
+    attribution: '© OpenStreetMap contributors © CARTO',
+  },
+  satellite: {
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
+  },
+} as const
+type BasemapMode = 'streets' | 'satellite'
+const isDarkTheme = () =>
+  typeof document !== 'undefined' &&
+  document.documentElement.classList.contains('dark')
+const basemapFor = (mode: BasemapMode) =>
+  mode === 'satellite'
+    ? BASEMAPS.satellite
+    : isDarkTheme()
+      ? BASEMAPS.streetsDark
+      : BASEMAPS.streetsLight
 
 export const norm = (s: string) => s.trim().toLowerCase()
 
@@ -126,6 +155,9 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [loading, setLoading] = useState(true)
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>('streets')
+  const basemapModeRef = useRef<BasemapMode>('streets')
+  basemapModeRef.current = basemapMode
   const [geoError, setGeoError] = useState<string | null>(null)
   const risksRef = useRef(risks)
   risksRef.current = risks
@@ -259,6 +291,13 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
           style: {
             version: 8,
             sources: {
+              basemap: {
+                type: 'raster',
+                tiles: [...basemapFor(basemapModeRef.current).tiles],
+                tileSize: 256,
+                maxzoom: 19,
+                attribution: basemapFor(basemapModeRef.current).attribution,
+              },
               districts: { type: 'geojson', data: geojson },
               states: { type: 'geojson', data: statesGeojson },
               stateLabels: { type: 'geojson', data: labelPoints },
@@ -268,9 +307,15 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
               {
                 id: 'background',
                 type: 'background',
-                // Dark command-map canvas in both themes (reference
-                // style): the district colours read clearly on it.
-                paint: { 'background-color': '#0a1a26' },
+                paint: {
+                  'background-color': isDarkTheme() ? '#0f172a' : '#e8eef2',
+                },
+              },
+              {
+                id: 'basemap',
+                type: 'raster',
+                source: 'basemap',
+                paint: { 'raster-opacity': 1 },
               },
               {
                 id: 'districts-fill',
@@ -278,20 +323,26 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
                 source: 'districts',
                 paint: {
                   'fill-color': fillExpression(risksRef.current),
-                  'fill-opacity': 0.85,
+                  'fill-opacity': 0.52,
                 },
               },
               {
                 id: 'districts-line',
                 type: 'line',
                 source: 'districts',
-                paint: { 'line-color': 'rgba(255,255,255,0.45)', 'line-width': 0.5 },
+                paint: { 'line-color': 'rgba(255,255,255,0.75)', 'line-width': 0.6 },
+              },
+              {
+                id: 'states-casing',
+                type: 'line',
+                source: 'states',
+                paint: { 'line-color': 'rgba(15,23,42,0.55)', 'line-width': 2.6 },
               },
               {
                 id: 'states-outline',
                 type: 'line',
                 source: 'states',
-                paint: { 'line-color': '#e2e8f0', 'line-width': 1.4 },
+                paint: { 'line-color': '#ffffff', 'line-width': 1.3 },
               },
               {
                 id: 'high-risk-glow',
@@ -326,7 +377,7 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
                   'text-anchor': 'center',
                   'text-allow-overlap': false,
                 },
-                paint: { 'text-color': '#f1f5f9', 'text-halo-color': '#0a1a26', 'text-halo-width': 1.5 },
+                paint: { 'text-color': isDarkTheme() ? '#f1f5f9' : '#1e293b', 'text-halo-color': isDarkTheme() ? '#0f172a' : '#ffffff', 'text-halo-width': 1.6 },
               },
               {
                 id: 'districts-selected',
@@ -369,6 +420,15 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
         // proves the whole country is in frame). No data is attached.
         ;(window as unknown as { __riskMap?: maplibregl.Map }).__riskMap = map
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left')
+        map.addControl(new maplibregl.FullscreenControl(), 'bottom-left')
+        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
+        map.addControl(
+          new maplibregl.GeolocateControl({
+            positionOptions: { enableHighAccuracy: true },
+            trackUserLocation: false,
+          }),
+          'bottom-left',
+        )
         map.addControl(
           new maplibregl.AttributionControl({ compact: true, customAttribution: 'District shapes: BharAtlas LGD districts 2026 (CC-BY-4.0) · 786 districts, 36 states/UTs' }),
           'bottom-right',
@@ -520,10 +580,39 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
     }
   }, [risks])
 
-  // The map canvas is dark navy by design (reference command-map
-  // style) in both themes, so there is no theme effect here: the old
-  // one re-painted the background from --map-bg on every theme
-  // change and would undo the dark canvas.
+  // Basemap follows mode + theme: Streets = CARTO Voyager (light) /
+  // Dark Matter (dark), Satellite = Esri imagery. Theme toggles swap
+  // the street tiles and state-label colours live.
+  useEffect(() => {
+    const apply = () => {
+      const map = mapRef.current
+      const src = map?.getSource('basemap') as
+        | maplibregl.RasterTileSource
+        | undefined
+      if (!map || !src) return
+      const bm = basemapFor(basemapMode)
+      src.setTiles([...bm.tiles])
+      if (map.getLayer('states-label')) {
+        map.setPaintProperty(
+          'states-label',
+          'text-color',
+          isDarkTheme() || basemapMode === 'satellite' ? '#f1f5f9' : '#1e293b',
+        )
+        map.setPaintProperty(
+          'states-label',
+          'text-halo-color',
+          isDarkTheme() || basemapMode === 'satellite' ? '#0f172a' : '#ffffff',
+        )
+      }
+    }
+    apply()
+    const obs = new MutationObserver(apply)
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    })
+    return () => obs.disconnect()
+  }, [basemapMode])
 
   // Highlight the selected district.
   useEffect(() => {
@@ -559,6 +648,28 @@ export default function RiskMap({ risks, riskAvailable, selected, onSelect, onMa
           grey (no data), not safe.
         </div>
       )}
+      {/* Streets / Satellite toggle, Google-Maps style. */}
+      <div
+        className="glass-bar absolute right-2 top-12 flex overflow-hidden rounded-full border p-0.5"
+        role="group"
+        aria-label="Map type"
+      >
+        {(['streets', 'satellite'] as BasemapMode[]).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setBasemapMode(mode)}
+            aria-pressed={basemapMode === mode}
+            className={
+              basemapMode === mode
+                ? 'glass-btn glass-btn-primary px-3 py-1 text-xs font-medium'
+                : 'glass-btn glass-btn-ghost px-3 py-1 text-xs font-medium'
+            }
+          >
+            {mode === 'streets' ? 'Streets' : 'Satellite'}
+          </button>
+        ))}
+      </div>
       {/* How to move the map, in plain words — always visible. */}
       <div className="pointer-events-none absolute left-1/2 top-2 max-w-[92%] -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-center text-[11px] leading-tight text-white">
         Drag to move · Scroll to zoom · Click a district to open it
