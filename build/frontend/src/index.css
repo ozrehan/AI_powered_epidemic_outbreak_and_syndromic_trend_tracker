@@ -398,3 +398,38 @@ a {
     transform: none;
   }
 }
+
+/* Leaflet map: glass controls + state labels (no web worker) */
+.leaflet-container { font: inherit; background: #e8eef2; }
+.dark .leaflet-container { background: #0f172a; }
+.leaflet-bar { border: none !important; box-shadow: none !important; display:flex; flex-direction:column; gap:6px; }
+.leaflet-bar a, .leaflet-bar button {
+  width: 34px !important; height: 34px !important; line-height: 34px !important;
+  border-radius: 9999px !important; border: 1px solid var(--glass-border) !important;
+  background: var(--glass-bg) !important; color: var(--glass-text, inherit) !important;
+  backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: 0 4px 16px rgba(15,23,42,.18);
+}
+.leaflet-control-scale-line {
+  border-radius: 8px; padding: 1px 6px;
+  background: var(--glass-bg); color: inherit;
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.leaflet-control-attribution {
+  background: var(--glass-bg) !important; color: inherit !important;
+  border-top-left-radius: 10px; font-size: 10px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 14px; background: var(--glass-bg); color: inherit;
+  backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+.leaflet-popup-tip { background: var(--glass-bg); }
+.state-label-icon { background: transparent; border: none; pointer-events: none; }
+.state-label-icon span {
+  display:block; text-align:center; font-size:10px; font-weight:600; letter-spacing:.02em;
+  color: rgba(15,23,42,.82); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 1px 2px #fff;
+  white-space: nowrap;
+}
+.dark .state-label-icon span { color: rgba(255,255,255,.9); text-shadow: 0 0 3px #000, 0 0 3px #000; }
