@@ -27,6 +27,7 @@ import Admin from './screens/Admin'
 import About from './screens/About'
 import Outbreaks from './screens/Outbreaks'
 import Syndromes from './screens/Syndromes'
+import UploadForecast from './screens/UploadForecast'
 
 type Screen =
   | 'dashboard'
@@ -37,6 +38,7 @@ type Screen =
   | 'about'
   | 'outbreaks'
   | 'syndromes'
+  | 'upload'
 
 // Dashboard (new landing) + every old button, exactly as before.
 const NAV: { id: Screen; label: string; icon: typeof LayoutDashboard }[] = [
@@ -48,6 +50,7 @@ const NAV: { id: Screen; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'syndromes', label: 'Syndromes', icon: BarChart3 },
   { id: 'admin', label: 'Admin', icon: Settings },
   { id: 'about', label: 'About the data', icon: FileText },
+  { id: 'upload', label: 'Upload & Forecast', icon: FileText },
 ]
 
 export default function App() {
@@ -185,6 +188,7 @@ export default function App() {
           {screen === 'outbreaks' && <Outbreaks />}
           {screen === 'syndromes' && <Syndromes />}
           {screen === 'about' && <About />}
+          {screen === 'upload' && <UploadForecast />}
         </main>
       </div>
     </div>
