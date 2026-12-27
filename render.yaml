@@ -53,3 +53,4 @@ databases:
     plan: free
     databaseName: epidemic_tracker
     user: epidemic
+gi
