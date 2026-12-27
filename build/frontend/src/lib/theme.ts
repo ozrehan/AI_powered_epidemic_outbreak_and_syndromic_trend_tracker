@@ -1,29 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light'
 
-const KEY = 'tracker_theme'
-
+/**
+ * Light theme only (27 Dec 2026, Rehan: "remove the dark theme
+ * only keep light theme"). Stored/system dark preference is
+ * ignored and cleared; the pure-black glass navbar/banners stay
+ * as the design accent inside the light theme.
+ */
 export function useTheme(): { theme: Theme; toggle: () => void } {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const saved = localStorage.getItem(KEY)
-      if (saved === 'light' || saved === 'dark') return saved
-    } catch {
-      // ignore
-    }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  })
-
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.classList.remove('dark')
     try {
-      localStorage.setItem(KEY, theme)
+      localStorage.removeItem('tracker_theme')
     } catch {
       // ignore
     }
-  }, [theme])
-
-  const toggle = useCallback(() => setTheme((t) => (t === 'light' ? 'dark' : 'light')), [])
-  return { theme, toggle }
+  }, [])
+  return { theme: 'light', toggle: () => {} }
 }

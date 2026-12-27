@@ -1,25 +1,12 @@
 // Stage 5 — map-first command screen. Screens: Home (map), Report,
 // Alerts, Admin, About the data. Simple state-based routing; no
-// router dependency. Light and dark themes via a toggle.
-// Sign-in is a shadcn Dialog; toasts come from sonner.
+// router dependency. Light theme only; no sign-in button
+// (27 Dec 2026, Rehan). Toasts come from sonner.
 import { useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
-import { toast } from 'sonner'
-import { api, clearLogin, getStoredUser, saveLogin, type AuthUser } from './api'
+import { api } from './api'
 import { useTheme } from './lib/theme'
 import { Button } from './components/ui/button'
-import { Input } from './components/ui/input'
-import { Label } from './components/ui/label'
 import { Toaster } from './components/ui/sonner'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from './components/ui/dialog'
-import { Alert, AlertDescription } from './components/ui/alert'
-import VirusMotif from './components/VirusMotif'
 import Home from './screens/Home'
 import Report from './screens/Report'
 import Alerts from './screens/Alerts'
@@ -45,12 +32,7 @@ const NAV: { id: Screen; label: string; shortLabel?: string }[] = [
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home')
-  const { theme, toggle } = useTheme()
-  const [user, setUser] = useState<AuthUser | null>(() => getStoredUser())
-  const [loginOpen, setLoginOpen] = useState(false)
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [loginMsg, setLoginMsg] = useState<string | null>(null)
+  const { theme } = useTheme()
   const [backendDown, setBackendDown] = useState(false)
 
   useEffect(() => {
@@ -60,24 +42,6 @@ export default function App() {
       .catch(() => setBackendDown(true))
   }, [])
 
-  const doLogin = async () => {
-    setLoginMsg(null)
-    try {
-      const res = await api.login(username, password)
-      setUser(saveLogin(res))
-      setLoginOpen(false)
-      setPassword('')
-      toast.success(`Signed in as ${res.username} (${res.role}).`)
-    } catch (e) {
-      setLoginMsg(e instanceof Error ? e.message : 'Sign-in failed.')
-    }
-  }
-
-  const doLogout = () => {
-    clearLogin()
-    setUser(null)
-    toast('Signed out.')
-  }
 
   return (
     <div className="flex h-full flex-col bg-[var(--bg)] text-ink">
@@ -94,78 +58,6 @@ export default function App() {
             <p className="hidden text-xs text-muted-foreground sm:block">
               District command screen · IDSP data 2009–2022
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggle}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-            >
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              <span className="hidden sm:inline">{theme === 'light' ? 'Dark' : 'Light'}</span>
-            </Button>
-            {user ? (
-              <>
-                <span className="hidden text-xs text-muted-foreground md:inline">
-                  {user.username} · {user.role}
-                </span>
-                <Button variant="outline" size="sm" onClick={doLogout}>
-                  Sign out
-                </Button>
-              </>
-            ) : (
-              <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    Sign in
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
-                  <div className="hero-card -mx-6 -mt-6 flex items-center gap-3 overflow-hidden rounded-t-lg px-6 py-4">
-                    <div className="min-w-0 flex-1">
-                      <DialogTitle className="text-lg font-bold text-white">Sign in</DialogTitle>
-                      <DialogDescription className="text-sm text-white/80">
-                        Officers and admins sign in to report cases and act on alerts.
-                      </DialogDescription>
-                    </div>
-                    <VirusMotif size={56} className="shrink-0" />
-                  </div>
-                  <div className="space-y-3 pt-1">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="login-username">Username</Label>
-                      <Input
-                        id="login-username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        autoComplete="username"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="login-password">Password</Label>
-                      <Input
-                        id="login-password"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        autoComplete="current-password"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') void doLogin()
-                        }}
-                      />
-                    </div>
-                    {loginMsg && (
-                      <Alert variant="destructive">
-                        <AlertDescription>{loginMsg}</AlertDescription>
-                      </Alert>
-                    )}
-                    <Button onClick={() => void doLogin()} className="w-full">
-                      Sign in
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            )}
           </div>
         </div>
         <nav
@@ -202,7 +94,7 @@ export default function App() {
       )}
 
       <main className="min-h-0 flex-1 overflow-hidden">
-        {screen === 'home' && <Home user={user} goAlerts={() => setScreen('alerts')} />}
+        {screen === 'home' && <Home user={null} goAlerts={() => setScreen('alerts')} />}
         {screen === 'report' && (
           <div className="h-full overflow-y-auto">
             <Report />
