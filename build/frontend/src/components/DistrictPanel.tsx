@@ -43,7 +43,6 @@ import {
 import { ArrowLeft } from 'lucide-react'
 import { Skeleton } from '../components/ui/skeleton'
 import RiskBadge from '../components/RiskBadge'
-import TrendSpark from './TrendSpark'
 import VirusMotif from './VirusMotif'
 
 interface Props {
@@ -189,14 +188,14 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
       <button
         type="button"
         onClick={onClose}
-        className="glass-btn flex items-center gap-2 px-4 py-2 text-sm font-semibold"
+        className="glass-btn glass-btn-primary flex items-center gap-2 px-4 py-2 text-sm font-semibold"
       >
         <ArrowLeft className="h-4 w-4" /> Back to map
       </button>
         {/* Black hero header: district, pill, short line, motif. */}
         <div className="hero-card relative flex items-start gap-3 overflow-hidden rounded-3xl px-6 py-6">
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-bold leading-tight text-white">{district}</h1>
+            <h1 className="text-[34px] font-bold leading-tight text-white">{district}</h1>
             <p className="text-sm text-white/80">
               {state} · {disease}
             </p>
@@ -209,23 +208,39 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
         </div>
 
         <div className="space-y-4">
-          {risk?.reason && <p className="text-sm text-ink-soft">{risk.reason}</p>}
-          {reasons.length > 0 && (
-            <div className="mt-2">
-              <p className="text-sm font-medium">Why this forecast — the model&apos;s inputs, in words</p>
-              <ul className="list-disc pl-5 text-sm text-ink-soft">
-                {reasons.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-              <p className="text-xs text-muted-foreground">
-                These are reporting facts, not causes — and not SHAP values.
-              </p>
-            </div>
-          )}
-          {reasons.length === 0 && reasonsNote && (
-            <p className="mt-2 text-sm text-ink-soft">{reasonsNote}</p>
-          )}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              { label: 'Risk level', value: RISK_META[level].text },
+              { label: 'Recent cases (12 wks)', value: trend ? String(trend.total_cases) : stateTrend ? `${stateTrend.total_cases} (state)` : '—' },
+              { label: 'Data date', value: risk?.data_date ?? 'No date reported' },
+              { label: 'Freshness', value: fresh.label },
+            ].map((st) => (
+              <div key={st.label} className="rounded-3xl border border-neutral-100 bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+                <p className="text-lg font-bold leading-snug text-slate-900">{st.value}</p>
+                <p className="mt-1 text-[13px] text-slate-400">{st.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-3xl border border-neutral-100 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+            {risk?.reason && <p className="text-[15px] leading-relaxed text-slate-700">{risk.reason}</p>}
+            {reasons.length > 0 && (
+              <div className="mt-3">
+                <h2 className="text-lg font-bold text-slate-900">Why this forecast — the model&apos;s inputs, in words</h2>
+                <ul className="mt-2 space-y-1.5 text-[15px] text-slate-600">
+                  {reasons.map((r) => (
+                    <li key={r} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-black" />{r}</li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[13px] text-slate-400">
+                  These are reporting facts, not causes — and not SHAP values.
+                </p>
+              </div>
+            )}
+            {reasons.length === 0 && reasonsNote && (
+              <p className="mt-2 text-[15px] text-slate-600">{reasonsNote}</p>
+            )}
+          </div>
 
           <Card>
             <CardHeader className="pb-2">
@@ -241,7 +256,6 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
                         Showing the state trend instead — this is {state} as a whole, not {district}.
                       </AlertDescription>
                     </Alert>
-                    <TrendSpark weeks={stateTrend.weeks} />
                     <p className="mt-1 text-sm text-ink">
                       {stateTrend.total_cases.toLocaleString('en-IN')} cases in {stateTrend.weeks_returned}{' '}
                       {stateTrend.weeks_returned === 1 ? 'week' : 'weeks'} — state trend for {state}
@@ -262,7 +276,6 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
                 <Skeleton className="h-16 w-full" />
               ) : (
                 <>
-                  <TrendSpark weeks={trend.weeks} />
                   <p className="mt-1 text-sm text-ink">
                     {trend.total_cases.toLocaleString('en-IN')} cases in {trend.weeks_returned}{' '}
                     {trend.weeks_returned === 1 ? 'week' : 'weeks'}
@@ -294,7 +307,7 @@ export default function DistrictPanel({ district, state, disease, risk, user, on
                         <div key={w.date} className="flex flex-1 flex-col items-center gap-1">
                           <span className="text-[10px] font-medium text-slate-500">{w.cases}</span>
                           <div
-                            className="w-full rounded-t-md bg-blue-600"
+                            className="w-full rounded-t-md bg-neutral-900"
                             style={{ height: `${Math.max(3, (w.cases / chartMax) * 110)}px` }}
                             title={`${w.date}: ${w.cases} cases`}
                           />
